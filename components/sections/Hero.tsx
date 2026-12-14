@@ -177,6 +177,7 @@ export default function Hero({ projects = [] }: HeroProps) {
         transition={{ duration: 0.8, delay: 0.45, ease: easeOut }}
         className="mt-8 sm:mt-9 relative z-10 overflow-hidden w-[calc(100%+3rem)] sm:w-[calc(100%+5rem)] md:w-[calc(100%+6rem)] -mx-6 sm:-mx-10 md:-mx-12 pt-6 pb-8 select-none"
         style={{
+          viewTransitionName: "hero-carousel",
           WebkitMaskImage:
             "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
           maskImage:
@@ -328,6 +329,7 @@ export default function Hero({ projects = [] }: HeroProps) {
       <style jsx global>{`
         .marquee-track {
           animation: marquee 25s linear infinite;
+          will-change: transform;
         }
         .marquee-track:hover {
           animation-play-state: paused !important;

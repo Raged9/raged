@@ -495,9 +495,12 @@ export default function LanyardBadge({
   }, []);
 
   return (
-    <div className="relative w-full max-w-[440px] mx-auto select-none flex flex-col items-center lg:-mt-28">
-      {/* 3D React Bits WebGL Physical Lanyard Canvas */}
-      <div className="relative w-full h-[460px] sm:h-[500px] lg:h-[600px]">
+    <div className="w-full select-none flex flex-col items-center">
+      {/* 3D React Bits WebGL Physical Lanyard Canvas
+          - Mobile: full viewport width (w-screen) so swinging left/right never clips
+          - Desktop (lg+): full-section overlay at z-30 with raycast click pass-through,
+            allowing the 3D card to swing freely OVER the hero text & cards with zero clipping! */}
+      <div className="relative w-screen -mx-6 sm:-mx-10 md:-mx-12 h-[460px] sm:h-[500px] lg:w-auto lg:mx-0 lg:absolute lg:-top-32 lg:-inset-x-16 lg:h-[680px] lg:z-30 pointer-events-none">
         {/* Subtle top background slit accent on mobile where the 3D strap emerges */}
         <div
           aria-hidden="true"
@@ -517,9 +520,9 @@ export default function LanyardBadge({
           finish="glossy"
           metal="silver"
           cornerRadius={0.28}
-          size={isMobile ? 0.62 : 0.58}
-          anchor="center"
-          strapLength={isMobile ? 0.34 : 0.46}
+          size={isMobile ? 0.62 : 0.51}
+          anchor={isMobile ? "center" : 0.785}
+          strapLength={isMobile ? 0.34 : 0.43}
           strapWidth={0.7}
           gravity={1}
           damping={0.45}
@@ -527,14 +530,18 @@ export default function LanyardBadge({
           breeze={0.35}
           interactive={true}
           intro={true}
+          passthrough={true}
           flipSignal={flipSignal}
           onFlipChange={setIsFlipped}
           className="drop-shadow-[0_22px_26px_rgba(0,0,0,0.22)] dark:drop-shadow-[0_26px_32px_rgba(0,0,0,0.55)]"
         />
       </div>
 
+      {/* Desktop layout spacer so the right-column controls sit neatly below the floating 3D card */}
+      <div className="hidden lg:block h-[475px] w-full pointer-events-none" aria-hidden="true" />
+
       {/* Interactive Controls Bar Below Lanyard: Flip Front/Back + Choose Back Photo */}
-      <div className="-mt-4 pt-1 flex flex-wrap items-center justify-center gap-2.5 z-30">
+      <div className="relative z-20 -mt-4 lg:mt-0 pt-1 flex flex-wrap items-center justify-center gap-2.5">
         <button
           type="button"
           onClick={handleFlipButton}

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 type Orientation = 'portrait' | 'landscape';
 type Finish = 'glossy' | 'matte' | 'holographic' | 'metallic';
 type Metal = 'graphite' | 'silver' | 'gold';
-type Anchor = 'left' | 'center' | 'right';
+type Anchor = 'left' | 'center' | 'right' | number;
 type ImageFit = 'cover' | 'contain';
 type Rgb = [number, number, number];
 type Point = { clientX: number; clientY: number };
@@ -39,6 +39,7 @@ export interface LanyardProps {
   breeze?: number;
   interactive?: boolean;
   intro?: boolean;
+  passthrough?: boolean;
   flipSignal?: number;
   onFlipChange?: (flipped: boolean) => void;
   className?: string;
@@ -66,6 +67,7 @@ interface Settings {
   breeze: number;
   interactive: boolean;
   intro: boolean;
+  passthrough: boolean;
 }
 
 interface Images {
@@ -890,6 +892,7 @@ const ReactBitsLanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  passthrough = false,
   flipSignal = 0,
   onFlipChange,
   className = '',
@@ -924,7 +927,8 @@ const ReactBitsLanyard = ({
     elasticity,
     breeze,
     interactive,
-    intro
+    intro,
+    passthrough
   };
 
   useEffect(() => {
@@ -1108,7 +1112,9 @@ const ReactBitsLanyard = ({
       foilUniforms.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
-      const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
+      const anchorRatio =
+        typeof s.anchor === 'number' ? clamp(s.anchor, 0.05, 0.95) : (ANCHORS[s.anchor] ?? 0.5);
+      const anchorX = (anchorRatio - 0.5) * viewWidth;
       const anchorY = viewHeight / 2 + 0.2;
       const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
@@ -1192,6 +1198,11 @@ const ReactBitsLanyard = ({
         clampMesh.geometry = buildClampGeometry(strapScale);
       }
       canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
+      if (!s.passthrough) {
+        canvas.style.pointerEvents = 'auto';
+      } else if (!sim.grab && !hovering) {
+        canvas.style.pointerEvents = 'none';
+      }
 
       applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
       start();
@@ -1378,6 +1389,9 @@ const ReactBitsLanyard = ({
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
+      if (settingsRef.current!.passthrough) {
+        canvas.style.pointerEvents = 'auto';
+      }
       sim.grab = {
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
@@ -1403,6 +1417,9 @@ const ReactBitsLanyard = ({
       }
       if (event.pointerType === 'touch') return;
       hovering = !!pickCard();
+      if (settingsRef.current!.passthrough) {
+        canvas.style.pointerEvents = hovering ? 'auto' : 'none';
+      }
       setCursor(hovering ? 'grab' : '');
     };
 
@@ -1412,8 +1429,51 @@ const ReactBitsLanyard = ({
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
       canvas.releasePointerCapture?.(event.pointerId);
+      if (settingsRef.current!.passthrough) {
+        toPointer(event);
+        hovering = event.pointerType !== 'touch' && !!pickCard();
+        canvas.style.pointerEvents = hovering ? 'auto' : 'none';
+      }
       setCursor(hovering && event.pointerType !== 'touch' ? 'grab' : '');
       start();
+    };
+
+    const onWindowPointerMove = (event: PointerEvent) => {
+      if (!settingsRef.current!.passthrough || !settingsRef.current!.interactive) return;
+      if (sim.grab || event.pointerType === 'touch') return;
+      const rect = canvas.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      if (!inside) {
+        if (hovering) {
+          hovering = false;
+          canvas.style.pointerEvents = 'none';
+          setCursor('');
+        }
+        return;
+      }
+      toPointer(event);
+      hovering = !!pickCard();
+      canvas.style.pointerEvents = hovering ? 'auto' : 'none';
+      setCursor(hovering ? 'grab' : '');
+    };
+
+    const onWindowPointerDown = (event: PointerEvent) => {
+      if (!settingsRef.current!.passthrough || !settingsRef.current!.interactive) return;
+      if (event.target === canvas || event.button > 0) return;
+      const rect = canvas.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      ) {
+        return;
+      }
+      onPointerDown(event);
     };
 
     const onTouchStart = (event: TouchEvent) => {
@@ -1428,6 +1488,8 @@ const ReactBitsLanyard = ({
     canvas.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('lostpointercapture', onPointerUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onWindowPointerDown);
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
@@ -1467,6 +1529,8 @@ const ReactBitsLanyard = ({
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('lostpointercapture', onPointerUp);
       canvas.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerdown', onWindowPointerDown);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
@@ -1477,7 +1541,11 @@ const ReactBitsLanyard = ({
   }, []);
 
   return (
-    <div ref={containerRef} className={`relative w-full h-full overflow-hidden ${className}`.trim()} style={style} />
+    <div
+      ref={containerRef}
+      className={`relative w-full h-full overflow-hidden ${passthrough ? 'pointer-events-none' : ''} ${className}`.trim()}
+      style={style}
+    />
   );
 };
 

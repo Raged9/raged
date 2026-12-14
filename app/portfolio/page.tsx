@@ -388,10 +388,10 @@ export default function PortfolioPage() {
 
       <main className="relative z-10 w-full max-w-304 mx-auto px-6 sm:px-10 md:px-12 lg:px-16 pt-28 sm:pt-32 pb-16 space-y-20">
         {/* TOP SECTION: Short Bio + Download CV (Left) & Interactive Physics Lanyard (Right) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Column (7 Cols): Biodata Singkat + Download CV + Tech Stack Preview */}
           <motion.div
-            className="lg:col-span-7 flex flex-col gap-6"
+            className="lg:col-span-7 flex flex-col gap-6 relative z-10"
             variants={staggerChildren(0.1)}
             initial="hidden"
             animate="visible"
@@ -572,20 +572,15 @@ export default function PortfolioPage() {
             </motion.div>
           </motion.div>
 
-          {/* Right Column (5 Cols): Interactive Draggable Lanyard Badge */}
-          <motion.div
-            className="lg:col-span-5 flex justify-center items-start"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: easeOut }}
-          >
+          {/* Right Column (5 Cols): Interactive Draggable Lanyard Badge (canvas overlays full section on lg+) */}
+          <div className="lg:col-span-5 flex justify-center items-start">
             <LanyardBadge
               fullName={profile.fullName}
               nickname="RAGED."
               role={profile.role}
               location={profile.location}
             />
-          </motion.div>
+          </div>
         </section>
 
         {/* SECTION 2: TECH STACK & SKILLS (Hero Dog-Avatar Square Sticker Style) */}

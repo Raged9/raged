@@ -57,16 +57,16 @@ function RotatingPortfolioCta({ reduceMotion }: { reduceMotion: boolean }) {
       transition={{ duration: 0.6, ease: easeOut }}
       className="mt-10 sm:mt-12 pt-8 sm:pt-10 border-t border-base/10 flex flex-col items-center justify-center text-center gap-5"
     >
-      <p className="h-[46px] sm:h-[58px] md:h-[66px] flex items-baseline justify-center whitespace-nowrap text-[clamp(19px,4.9vw,34px)] font-bold tracking-tight leading-none text-base/60">
+      <p className="h-[48px] sm:h-[58px] md:h-[66px] flex items-baseline justify-center whitespace-nowrap text-[clamp(20px,5.2vw,34px)] font-bold tracking-tight leading-none text-base/60">
         <span>looking for my&nbsp;</span>
         <span className="inline-flex items-baseline">
-          <span className="serif text-[clamp(31px,8vw,50px)] font-bold text-base leading-none underline decoration-base/25 decoration-2 underline-offset-[6px] sm:underline-offset-8">
+          <span className="serif text-[1.28em] font-bold text-[var(--base)] leading-none underline decoration-base/25 decoration-2 underline-offset-[6px] sm:underline-offset-8">
             {reduceMotion ? "cv, tech stack & certificates" : typed || "\u200B"}
           </span>
           {!reduceMotion && (
             <span
               aria-hidden="true"
-              className="inline-block w-[2px] h-[0.8em] bg-base/80 ml-1 translate-y-[0.06em] rounded-full animate-pulse"
+              className="inline-block w-[2px] h-[0.82em] bg-base/80 ml-1 translate-y-[0.06em] rounded-full animate-pulse"
             />
           )}
           <span className="text-base/35 ml-0.5">?</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { flushSync } from "react-dom";
 
 // Virtual rope is 145px long and anchored at y = -148 (well above the top of the viewport).
 // Only the bottom ~33px is visible on screen, giving us the clean short-cord look
@@ -351,9 +352,56 @@ export default function RopeToggle() {
     (applyKick: boolean) => {
       const nextDark = !isDarkRef.current;
       isDarkRef.current = nextDark;
-      setIsDark(nextDark);
-      applyThemeToDOM(nextDark);
       playSwitchClick(audioCtxRef, !nextDark);
+
+      const applyNow = () => {
+        flushSync(() => {
+          setIsDark(nextDark);
+        });
+        applyThemeToDOM(nextDark);
+      };
+
+      const startViewTransition =
+        typeof document !== "undefined"
+          ? (
+              document as Document & {
+                startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+              }
+            ).startViewTransition?.bind(document)
+          : undefined;
+
+      if (startViewTransition && !reducedMotionRef.current) {
+        const bulbEl = bulbGroupRef.current || rootRef.current;
+        const rect = bulbEl?.getBoundingClientRect();
+        const cx = rect ? rect.left + rect.width / 2 : window.innerWidth - 48;
+        const cy = rect ? rect.top + rect.height * 0.65 : 48;
+        const endRadius = Math.hypot(
+          Math.max(cx, window.innerWidth - cx),
+          Math.max(cy, window.innerHeight - cy)
+        );
+
+        const transition = startViewTransition(applyNow);
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`,
+                  `circle(${endRadius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`,
+                ],
+              },
+              {
+                duration: 480,
+                easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+                pseudoElement: "::view-transition-new(root)",
+              }
+            );
+          })
+          .catch(() => {});
+      } else {
+        setIsDark(nextDark);
+        applyThemeToDOM(nextDark);
+      }
 
       if (applyKick && !reducedMotionRef.current) {
         const pts = simRef.current.pts;

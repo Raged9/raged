@@ -201,3 +201,32 @@ body {
   }
 }
 
+/* Circular expanding light/dark theme transition from RopeToggle bulb */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Keep Hero marquee carousel animating live at 60fps during circular theme transition */
+::view-transition-group(hero-carousel) {
+  z-index: 10000;
+  animation: none;
+}
+
+::view-transition-old(hero-carousel) {
+  display: none;
+}
+
+::view-transition-new(hero-carousel) {
+  animation: none;
+}
+
