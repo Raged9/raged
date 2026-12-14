@@ -1,12 +1,88 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Project } from "@/types";
-import { ArrowUpRight, X, ExternalLink, Images, ZoomIn } from "lucide-react";
+import { ArrowUpRight, ArrowRight, X, ExternalLink, Images, ZoomIn } from "lucide-react";
 import { easeOut, easeSoft, viewportOnce } from "@/lib/motion";
 import ProjectLightbox, { getProjectImages, normalizeExternalUrl } from "@/components/ProjectLightbox";
 import { api } from "@/lib/api-client";
+
+const PORTFOLIO_WORDS = ["cv", "tech stack", "certificates"];
+
+function RotatingPortfolioCta({ reduceMotion }: { reduceMotion: boolean }) {
+  const [wordIndex, setWordIndex] = useState(0);
+  const [typed, setTyped] = useState(PORTFOLIO_WORDS[0]);
+  const [phase, setPhase] = useState<"pause" | "deleting" | "typing">("pause");
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const currentWord = PORTFOLIO_WORDS[wordIndex];
+
+    if (phase === "pause") {
+      const t = setTimeout(() => setPhase("deleting"), 1750);
+      return () => clearTimeout(t);
+    }
+
+    if (phase === "deleting") {
+      if (typed.length > 0) {
+        const t = setTimeout(() => setTyped((s) => s.slice(0, -1)), 48);
+        return () => clearTimeout(t);
+      }
+      const t = setTimeout(() => {
+        setWordIndex((idx) => (idx + 1) % PORTFOLIO_WORDS.length);
+        setPhase("typing");
+      }, 240);
+      return () => clearTimeout(t);
+    }
+
+    if (typed.length < currentWord.length) {
+      const t = setTimeout(
+        () => setTyped(currentWord.slice(0, typed.length + 1)),
+        85
+      );
+      return () => clearTimeout(t);
+    }
+
+    const t = setTimeout(() => setPhase("pause"), 80);
+    return () => clearTimeout(t);
+  }, [typed, phase, wordIndex, reduceMotion]);
+
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={viewportOnce}
+      transition={{ duration: 0.6, ease: easeOut }}
+      className="mt-10 sm:mt-12 pt-8 sm:pt-10 border-t border-base/10 flex flex-col items-center justify-center text-center gap-5"
+    >
+      <p className="h-[46px] sm:h-[58px] md:h-[66px] flex items-baseline justify-center whitespace-nowrap text-[clamp(19px,4.9vw,34px)] font-bold tracking-tight leading-none text-base/60">
+        <span>looking for my&nbsp;</span>
+        <span className="inline-flex items-baseline">
+          <span className="serif text-[clamp(31px,8vw,50px)] font-bold text-base leading-none underline decoration-base/25 decoration-2 underline-offset-[6px] sm:underline-offset-8">
+            {reduceMotion ? "cv, tech stack & certificates" : typed || "\u200B"}
+          </span>
+          {!reduceMotion && (
+            <span
+              aria-hidden="true"
+              className="inline-block w-[2px] h-[0.8em] bg-base/80 ml-1 translate-y-[0.06em] rounded-full animate-pulse"
+            />
+          )}
+          <span className="text-base/35 ml-0.5">?</span>
+        </span>
+      </p>
+
+      <Link
+        href="/portfolio"
+        className="group inline-flex items-center justify-center gap-2.5 serif py-3 px-6 min-h-11 rounded-[13px] text-[19px] sm:text-[20px] font-bold text-bg bg-base shadow-lg shadow-black/15 hover:scale-105 active:scale-95 transition-all duration-300 w-fit"
+      >
+        <span>open portfolio</span>
+        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+      </Link>
+    </motion.div>
+  );
+}
 
 interface ProjectsProps {
   projects: Project[];
@@ -59,10 +135,10 @@ export default function Projects({ projects }: ProjectsProps) {
   return (
     <section
       id="projects"
-      className="flex flex-col pt-13 pb-16 px-6 md:px-9 relative max-w-304 w-full mx-auto scroll-mt-16 sm:scroll-mt-20 md:scroll-mt-24"
+      className="flex flex-col pt-13 pb-6 sm:pb-8 px-6 md:px-9 relative max-w-304 w-full mx-auto scroll-mt-16 sm:scroll-mt-20 md:scroll-mt-24"
     >
       <motion.h2
-        className="text-2xl sm:text-3xl md:text-4xl w-full max-w-4xl text-base font-bold tracking-tight leading-snug"
+        className="text-[27px] sm:text-[34px] md:text-[40px] w-full max-w-4xl text-base font-bold tracking-tight leading-snug"
         initial={reduceMotion ? false : { opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={viewportOnce}
@@ -268,6 +344,9 @@ export default function Projects({ projects }: ProjectsProps) {
           );
         })}
         </div>
+
+        {/* Clean Editorial Portfolio Prompt with Rotating Typing Animation */}
+        <RotatingPortfolioCta reduceMotion={Boolean(reduceMotion)} />
       </div>
 
       {/* Portal-mounted Multi-Image Lightbox Modal */}

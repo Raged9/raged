@@ -30,7 +30,7 @@ const DEFAULT_PROFILE: ProfileSettings = {
   location: "Kebon Jeruk, West Jakarta, Indonesia",
   university: "B.Sc. in Informatics (S.Kom.)",
   gpa: "3.78/4",
-  focus: "Web · Mobile · AI/NLP",
+  focus: "Web · Mobile · AI/NLP · Data Analytics",
   email: "edgar.edmanata@gmail.com",
   availability: "Available for internships, freelance & collaborations",
   cvUrl: "/CV-Christopher-Edgar.pdf",
@@ -276,6 +276,19 @@ const TECH_STICKERS: TechStickerItem[] = [
       <Sparkles className="w-6 h-6 text-[#E9D5FF]" />
     ),
   },
+  {
+    name: "Power BI",
+    category: "Data & BI",
+    bgColor: "#1F1A0D",
+    tilt: "-rotate-3",
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+        <rect x="4" y="13" width="4" height="8" rx="1.2" fill="#C87E00" />
+        <rect x="10" y="8.5" width="4" height="12.5" rx="1.2" fill="#E6AD10" />
+        <rect x="16" y="3.5" width="4" height="17.5" rx="1.2" fill="#F2C811" />
+      </svg>
+    ),
+  },
 ];
 
 const CORE_SKILL_PILLS = [
@@ -283,6 +296,7 @@ const CORE_SKILL_PILLS = [
   "RESTful API & Microservices",
   "Cross-Platform Mobile (Flutter)",
   "Natural Language Processing (TF-IDF, BM25, Embeddings)",
+  "Data Analytics & Visualization (Power BI)",
   "Database Schema & Indexing (PostgreSQL / MongoDB)",
   "Interactive Motion & Tactile UI",
 ];
@@ -295,7 +309,7 @@ function normalizeCvHref(url?: string): string {
   return `https://${trimmed}`;
 }
 
-export default function PortofolioPage() {
+export default function PortfolioPage() {
   const [profile, setProfile] = useState<ProfileSettings>(DEFAULT_PROFILE);
   const [copied, setCopied] = useState(false);
   const [hanglineOpenSignal, setHanglineOpenSignal] = useState(0);
@@ -313,10 +327,15 @@ export default function PortofolioPage() {
             data.university === "B.Sc. in Informatics" || data.university === "S.Kom."
               ? "B.Sc. in Informatics (S.Kom.)"
               : data.university;
+          const normalizedFocus =
+            data.focus === "Web · Mobile · AI/NLP"
+              ? "Web · Mobile · AI/NLP · Data Analytics"
+              : data.focus;
           setProfile((prev) => ({
             ...prev,
             ...data,
             university: normalizedUniv || prev.university,
+            focus: normalizedFocus || prev.focus,
           }));
         }
       })
@@ -391,10 +410,10 @@ export default function PortofolioPage() {
               transition={{ duration: 0.7, ease: easeOut }}
               className="space-y-2"
             >
-              <h1 className="text-2xl sm:text-[34px] md:text-[38px] font-bold text-base leading-[1.25] tracking-tight">
+              <h1 className="text-[28px] sm:text-[38px] md:text-[42px] font-bold text-base leading-[1.24] tracking-tight">
                 <span className="inline-flex flex-wrap items-center align-baseline">
                   <span
-                    className="font-borel font-normal text-2xl sm:text-[34px] md:text-[38px] text-base mr-2.5 leading-none inline-block relative top-[0.29em]"
+                    className="font-borel font-normal text-[28px] sm:text-[38px] md:text-[42px] text-base mr-2.5 leading-none inline-block relative top-[0.29em]"
                     style={{ letterSpacing: "normal" }}
                   >
                     meet

@@ -1,5 +1,5 @@
-import PortofolioPage from "../portofolio/page";
+import PortfolioPage from "../portfolio/page";
 
 export default function ContactPage() {
-  return <PortofolioPage />;
+  return <PortfolioPage />;
 }

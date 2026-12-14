@@ -5,12 +5,12 @@ const nextConfig = {
     return [
       {
         source: "/contact",
-        destination: "/portofolio",
+        destination: "/portfolio",
         permanent: true,
       },
       {
-        source: "/portfolio",
-        destination: "/portofolio",
+        source: "/portofolio",
+        destination: "/portfolio",
         permanent: true,
       },
     ];

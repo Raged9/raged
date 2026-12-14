@@ -94,24 +94,33 @@ export default function Hero({ projects = [] }: HeroProps) {
           <motion.h1
             variants={fadeUp}
             transition={{ duration: 0.7, ease: easeOut }}
-            className="text-3xl sm:text-[34px] font-bold text-base leading-[1.25] tracking-tight"
+            className="text-[31px] sm:text-[34px] md:text-[36px] font-bold text-base leading-[1.25] tracking-tight"
           >
             <span className="inline-flex flex-wrap items-center align-baseline">
               <span
-                className="font-borel font-normal text-3xl sm:text-[34px] text-base mr-2.5 leading-none inline-block relative top-[0.29em]"
+                className="font-borel font-normal text-[31px] sm:text-[34px] md:text-[36px] text-base mr-2.5 leading-none inline-block relative top-[0.29em]"
                 style={{ letterSpacing: "normal" }}
               >
                 hello,
               </span>
               <span>i&apos;m</span>
-              <Image
-                src="/edgar.jpg"
-                alt="edgar"
-                width={120}
-                height={120}
-                priority
-                className="size-8 sm:size-9 md:size-10 border-[3px] border-white rounded-xl shadow-[0px_6px_6px_0px_#00000015] inline-block -rotate-6 mx-2 object-cover overflow-hidden shrink-0"
-              />
+              <Link
+                href="/portfolio"
+                aria-label="Meet Edgar — Open Portfolio and CV"
+                className="relative inline-flex items-center group/avatar mx-2 align-middle"
+              >
+                <Image
+                  src="/edgar.jpg"
+                  alt="edgar"
+                  width={120}
+                  height={120}
+                  priority
+                  className="size-8 sm:size-9 md:size-10 border-[3px] border-white rounded-xl shadow-[0px_6px_6px_0px_#00000015] inline-block -rotate-6 group-hover/avatar:rotate-0 group-hover/avatar:scale-110 transition-transform duration-200 object-cover overflow-hidden shrink-0"
+                />
+                <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 whitespace-nowrap rounded-full bg-base text-bg px-2.5 py-0.5 text-[10px] font-mono font-medium opacity-0 translate-y-1 group-hover/avatar:opacity-100 group-hover/avatar:translate-y-0 transition-all duration-200 shadow-md">
+                  meet edgar &amp; cv →
+                </span>
+              </Link>
               <span>edgar.</span>
             </span>
             <span className="block">
@@ -123,7 +132,7 @@ export default function Hero({ projects = [] }: HeroProps) {
           <motion.p
             variants={fadeUp}
             transition={{ duration: 0.7, ease: easeOut }}
-            className="mt-3.5 sm:mt-4 text-base/75 text-sm sm:text-[14px] leading-relaxed max-w-xl font-normal"
+            className="mt-3.5 sm:mt-4 text-base/75 text-[14px] sm:text-[14.5px] leading-relaxed max-w-xl font-normal"
           >
             i build things with code - from scalable management systems to tactile web experiences.
           </motion.p>
@@ -136,15 +145,15 @@ export default function Hero({ projects = [] }: HeroProps) {
           >
             <Link
               href="#projects"
-              className="serif py-3 px-6 min-h-11 rounded-[13px] text-[18px] hover:scale-105 active:scale-95 transition-all duration-300 font-bold cursor-pointer text-bg bg-base shadow-lg shadow-black/15 w-fit flex items-center justify-center"
+              className="serif py-3 px-6 min-h-11 rounded-[13px] text-[18.5px] hover:scale-105 active:scale-95 transition-all duration-300 font-bold cursor-pointer text-bg bg-base shadow-lg shadow-black/15 w-fit flex items-center justify-center"
             >
               welcome to my world
             </Link>
             <Link
-              href="/portofolio"
+              href="/portfolio"
               className="py-3 px-4 min-h-11 rounded-[13px] text-[14px] font-medium text-fg/80 bg-surface-muted hover:bg-base/10 hover:text-fg border border-base/10 shadow-md shadow-black/8 hover:shadow-lg hover:shadow-black/12 transition-all duration-200 flex items-center"
             >
-              portofolio →
+              portfolio →
             </Link>
           </motion.div>
         </motion.div>

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Mail, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Mail, ArrowUpRight, FileText } from "lucide-react";
 import { sendContactMessage } from "@/lib/contact";
 
 export default function Footer() {
@@ -80,6 +81,17 @@ export default function Footer() {
               <div className="flex items-center gap-2.5 text-sm text-base/80 font-medium">
                 <Mail className="w-4 h-4 text-base/75" />
                 <span>edgar.edmanata@gmail.com</span>
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href="/portfolio"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-base/15 hover:bg-base hover:text-bg hover:border-base text-xs sm:text-sm font-semibold text-base shadow-xs transition-all duration-200 group"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>view portfolio &amp; download cv</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </Link>
               </div>
             </div>
 

@@ -11,7 +11,7 @@ const navLinks = [
   { href: "/#projects", label: "projects" },
   // { href: "/me", label: "me" },
   { href: "/blog", label: "blog" },
-  { href: "/portofolio", label: "portofolio" },
+  { href: "/portfolio", label: "portfolio" },
 ];
 
 const socials = [

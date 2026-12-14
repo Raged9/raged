@@ -105,7 +105,7 @@ export default function BoardingPassSection() {
       ref={sectionRef}
       id="boarding-pass"
       aria-label="Boarding Pass Section"
-      className="relative min-h-[85vh] flex flex-col items-center justify-center py-20 px-4 overflow-hidden max-w-304 w-full mx-auto"
+      className="relative flex flex-col items-center justify-center py-10 sm:py-14 px-4 overflow-hidden max-w-304 w-full mx-auto"
     >
       {/* Section Header */}
       <motion.div
@@ -115,13 +115,13 @@ export default function BoardingPassSection() {
         viewport={viewportOnce}
         transition={{ duration: 0.6, ease: easeOut }}
       >
-        <span className="text-xs sm:text-sm uppercase tracking-[0.22em] text-base/75 font-mono font-bold mb-3 block">
+        <span className="text-xs uppercase tracking-[0.22em] text-base/75 font-mono font-bold mb-2.5 block">
           Flight Clearance • IT-1030
         </span>
-        <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-base leading-tight mb-4">
+        <h2 className="text-[27px] sm:text-[34px] md:text-[40px] font-bold tracking-tight text-base leading-tight mb-3">
           ready for departure<span className="text-base/30">?</span>
         </h2>
-        <p className="text-base sm:text-lg text-base/75 leading-relaxed font-normal max-w-lg mx-auto">
+        <p className="text-sm sm:text-base text-base/75 leading-relaxed font-normal max-w-lg mx-auto">
           tear your boarding stub (drag down or press Enter) to take off through the clouds
           into the vintage typewriter terminal.
         </p>

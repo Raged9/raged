@@ -142,7 +142,7 @@ export default function AdminDashboardPage() {
     location: 'Kebon Jeruk, West Jakarta, Indonesia',
     university: 'B.Sc. in Informatics (S.Kom.)',
     gpa: '3.78/4',
-    focus: 'Web · Mobile · AI/NLP',
+    focus: 'Web · Mobile · AI/NLP · Data Analytics',
     email: 'edgar.edmanata@gmail.com',
     availability: 'Available for internships, freelance & collaborations',
     cvUrl: '/CV-Christopher-Edgar.pdf',
@@ -744,7 +744,7 @@ export default function AdminDashboardPage() {
             }`}
           >
             <FileText className="w-4 h-4" />
-            Profile &amp; CV (/portofolio)
+            Profile &amp; CV (/portfolio)
           </button>
           <button
             onClick={() => setActiveTab('hangline')}
@@ -1055,16 +1055,16 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         ) : activeTab === 'profile' ? (
-          /* Profile & CV (/portofolio) CMS Tab */
+          /* Profile & CV (/portfolio) CMS Tab */
           <form onSubmit={handleSaveProfile} className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-6">
               <div>
                 <h1 className="text-3xl font-black tracking-tight text-white uppercase flex items-center gap-2.5">
                   <UserCheck className="w-7 h-7 text-[#A3B899]" />
-                  Profile, Biodata &amp; CV Manager (/portofolio)
+                  Profile, Biodata &amp; CV Manager (/portfolio)
                 </h1>
                 <p className="text-neutral-400 text-sm mt-1">
-                  Kelola file/link Download CV dan biodata singkat yang ditampilkan di halaman <code className="text-[#A3B899]">/portofolio</code>.
+                  Kelola file/link Download CV dan biodata singkat yang ditampilkan di halaman <code className="text-[#A3B899]">/portfolio</code>.
                 </p>
               </div>
 
@@ -1167,7 +1167,7 @@ export default function AdminDashboardPage() {
                 <div className="flex items-center gap-2.5 border-b border-neutral-800 pb-3">
                   <UserCheck className="w-5 h-5 text-[#A3B899]" />
                   <h2 className="text-lg font-bold text-white uppercase tracking-tight">
-                    Biodata Singkat (/portofolio)
+                    Biodata Singkat (/portfolio)
                   </h2>
                 </div>
 
@@ -1322,10 +1322,10 @@ export default function AdminDashboardPage() {
               <div>
                 <h1 className="text-3xl font-black tracking-tight text-white uppercase flex items-center gap-2.5">
                   <Award className="w-7 h-7 text-[#A3B899]" />
-                  Hangline Archive Manager (/portofolio)
+                  Hangline Archive Manager (/portfolio)
                 </h1>
                 <p className="text-neutral-400 text-sm mt-1">
-                  Kelola kartu sertifikat, lomba, kepanitiaan, dan milestone yang digantung pada fitur Hangline di halaman /portofolio.
+                  Kelola kartu sertifikat, lomba, kepanitiaan, dan milestone yang digantung pada fitur Hangline di halaman /portfolio.
                 </p>
               </div>
 
