@@ -63,6 +63,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let apiOrigin: string | null = null;
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    try {
+      apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL).origin;
+    } catch {
+      apiOrigin = null;
+    }
+  }
+
   return (
     <html
       lang="en"
@@ -70,15 +79,12 @@ export default function RootLayout({
       className={`${poppins.variable} ${caveat.variable} ${ibmPlexMono.variable} ${borel.variable} ${anton.variable} ${pressStart2P.variable} scroll-smooth`}
     >
       <head>
-        <link
-          rel="preconnect"
-          href="https://raged-backend-aupn.onrender.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="dns-prefetch"
-          href="https://raged-backend-aupn.onrender.com"
-        />
+        {apiOrigin && (
+          <>
+            <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />
+            <link rel="dns-prefetch" href={apiOrigin} />
+          </>
+        )}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem("edgar-theme");if(t==="dark"){document.documentElement.classList.add("dark");document.documentElement.setAttribute("data-theme","dark");}else{document.documentElement.classList.remove("dark");document.documentElement.setAttribute("data-theme","light");}}catch(e){}`,
