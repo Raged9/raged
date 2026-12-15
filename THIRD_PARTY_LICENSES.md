@@ -28,9 +28,9 @@ The components below were written from scratch in this repository while drawing 
 - **License / Terms:** Reference repository patterns (typically MIT across author's public repos)
 - **Notes:** Used solely as structural inspiration for single-page pacing, dashed vertical page margins, hero project marquee, project case-study modal, and off-screen photo spread. All copy, photography, project entries, CMS integration, and custom interactive elements are original to Edgar.
 
-### Hangline 3D Certificate Clothesline Gallery (`components/contact/HanglineGallery.tsx`)
+### Hangline 3D Certificate Clothesline Gallery (`components/contact/HanglineGallery.tsx`, `HanglineThreeCanvas.tsx`)
 - **Inspiration:** [hangline.framer.website](https://hangline.framer.website) by Mahmud Azimov
-- **Notes:** Independent React + CSS 3D + SVG re-implementation inspired by the suspended wooden-clothespin gallery aesthetic, extended with custom catenary wire droop physics, cursor breeze sway, mobile zoom/scroll ergonomics, wheel-capture UX, and backend CMS integration.
+- **Notes:** Independent Three.js WebGL + React re-implementation inspired by the suspended wooden-clothespin gallery aesthetic and live camera controls, extended with extruded 3D birch clothespins, dynamic catenary wire physics, damped pendulum cursor breeze, mobile scroll ergonomics, wheel-capture UX, and backend CMS integration.
 
 ### 3D Folding Medieval Pop-Up Map Overworld (`app/world/`, `components/world/`)
 - **Inspiration:**
@@ -74,7 +74,7 @@ The components below were written from scratch in this repository while drawing 
 | `typescript` | Apache-2.0 | Static typing |
 | `tailwindcss`, `postcss`, `autoprefixer` | MIT | Utility-first CSS & styling pipeline |
 | `motion` (Framer Motion) | MIT | Animations, boarding pass tear & UI transitions |
-| `three`, `@types/three` | MIT | WebGL 3D rendering (3D Lanyard & 3D Pop-Up Map `/world`) |
+| `three`, `@types/three` | MIT | WebGL 3D rendering (3D Lanyard, 3D Hangline Gallery & 3D Pop-Up Map `/world`) |
 | `lucide-react` | ISC | UI icons |
 | `@hugeicons/react`, `@hugeicons/core-free-icons` | MIT / Hugeicons Free | Free icon set |
 | `clsx`, `tailwind-merge` | MIT | Conditional Tailwind class merging |

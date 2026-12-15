@@ -32,7 +32,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "milestone",
     description:
       "Completed undergraduate studies in Informatics (Sarjana Komputer / S.Kom.), specializing in full-stack software engineering, mobile application architecture, and applied natural language processing.",
-    image: "/edgar-warm.jpg",
+    image: "",
     badgeText: "DEGREE MILESTONE",
     issuer: "Bachelor of Science in Informatics",
   },
@@ -45,7 +45,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "certificate",
     description:
       "Engineered and evaluated an end-to-end Indonesian sentiment analysis and text classification pipeline, bridging machine learning inference with an interactive analytics dashboard.",
-    image: "/edgar-warm.jpg",
+    image: "",
     badgeText: "RESEARCH & AI",
     issuer: "Informatics Research & AI Track",
     certificateOverlay: {
@@ -66,7 +66,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "certificate",
     description:
       "Comprehensive certification in modern full-stack web architecture: server-side rendering, RESTful API design, relational & document databases, and cloud deployment workflows.",
-    image: "/edgar-red.jpg",
+    image: "",
     badgeText: "CERTIFIED DEVELOPER",
     issuer: "Full-Stack Engineering Track",
     certificateOverlay: {
@@ -87,7 +87,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "competition",
     description:
       "Led system architecture and frontend engineering during an intensive 36-hour hackathon sprint, delivering a working AI-assisted productivity prototype from concept to live jury pitch.",
-    image: "/edgar-warm.jpg",
+    image: "",
     badgeText: "COMPETITION",
     issuer: "National Collegiate Hackathon",
     certificateOverlay: {
@@ -108,7 +108,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "event",
     description:
       "Served on the technical and organizing committee for campus-wide informatics workshops, coding bootcamps, and annual technology seminars for student participants.",
-    image: "/edgar-beach.jpg",
+    image: "",
     badgeText: "LEADERSHIP & EVENT",
     issuer: "Informatics Student Association",
   },
@@ -121,7 +121,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "certificate",
     description:
       "Built and shipped responsive iOS & Android applications using Flutter and Dart, implementing clean architecture, custom animations, and offline-first data synchronization.",
-    image: "/edgar-red.jpg",
+    image: "",
     badgeText: "MOBILE ENGINEERING",
     issuer: "Mobile Engineering Track",
     certificateOverlay: {
@@ -142,7 +142,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "milestone",
     description:
       "Official academic portrait marking the transition from computer science foundations into production software engineering and research.",
-    image: "/edgar-red.jpg",
+    image: "",
     badgeText: "ACADEMIC ARCHIVE",
     issuer: "Informatics Department",
   },
@@ -155,7 +155,7 @@ export const HANGLINE_ITEMS: HanglineItem[] = [
     category: "milestone",
     description:
       "Stepping away from the code editor to capture open water, coastal winds, and quiet horizons — a reminder that thoughtful engineering starts with observing the real world.",
-    image: "/edgar-beach.jpg",
+    image: "",
     badgeText: "LIFE MOMENT",
     issuer: "Personal Archive",
   },
