@@ -31,6 +31,8 @@ const config: Config = {
         pixel: ['"Monocraft"', "var(--font-press-start)", '"Press Start 2P"', "monospace"],
         borel: ['"Borel"', "cursive"],
         impact: ["var(--font-anton)", '"Anton"', "Impact", '"Arial Black"', "sans-serif"],
+        cartography: ["var(--font-cartography)", '"Palatino Linotype"', "Georgia", "serif"],
+        parchment: ["var(--font-parchment)", '"Palatino Linotype"', "Georgia", "serif"],
       },
       maxWidth: {
         "304": "76rem", // 1216px - standard max container from Tayo

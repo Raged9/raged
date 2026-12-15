@@ -144,7 +144,7 @@ export default function Hero({ projects = [] }: HeroProps) {
             className="flex items-center gap-3 sm:gap-4 mt-6 sm:mt-7 flex-wrap sm:flex-nowrap"
           >
             <Link
-              href="#projects"
+              href="/world"
               className="serif py-3 px-6 min-h-11 rounded-[13px] text-[18.5px] hover:scale-105 active:scale-95 transition-all duration-300 font-bold cursor-pointer text-bg bg-base shadow-lg shadow-black/15 w-fit flex items-center justify-center"
             >
               welcome to my world

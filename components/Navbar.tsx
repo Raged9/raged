@@ -9,6 +9,7 @@ import RopeToggle from './RopeToggle';
 
 const navLinks = [
   { href: "/#projects", label: "projects" },
+  { href: "/world", label: "tools" },
   // { href: "/me", label: "me" },
   { href: "/blog", label: "blog" },
   { href: "/portfolio", label: "portfolio" },

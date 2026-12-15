@@ -17,9 +17,9 @@ export default function BoardingPassSection() {
   const reduceMotion = useReducedMotion();
   const router = useRouter();
 
-  // Prefetch /typewriter and restore detached state if user previously tore the ticket
+  // Prefetch /world and restore detached state if user previously tore the ticket
   useEffect(() => {
-    router.prefetch("/typewriter");
+    router.prefetch("/world");
     try {
       const isDetached =
         sessionStorage.getItem("edgar_boarding_pass_detached") === "true" ||
@@ -35,7 +35,7 @@ export default function BoardingPassSection() {
 
   const cloudTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Trigger detachment and bottom-to-top Clash-of-Clans cloud transition to /typewriter
+  // Trigger detachment and bottom-to-top Clash-of-Clans cloud transition to /world
   const triggerDetachment = () => {
     setDetach(1);
     setProgress(1);
@@ -53,7 +53,7 @@ export default function BoardingPassSection() {
     cloudTimeoutRef.current = setTimeout(() => {
       triggerCloudTransition({
         onMidpoint: () => {
-          router.push("/typewriter");
+          router.push("/world");
         },
       });
     }, 180);
@@ -123,7 +123,7 @@ export default function BoardingPassSection() {
         </h2>
         <p className="text-sm sm:text-base text-base/75 leading-relaxed font-normal max-w-lg mx-auto">
           tear your boarding stub (drag down or press Enter) to take off through the clouds
-          into the vintage typewriter terminal.
+          into Edgar&apos;s paper world of interactive tools &amp; mini-games.
         </p>
       </motion.div>
 

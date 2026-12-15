@@ -31,3 +31,8 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## License & Attributions
+
+- Original code is licensed under the [MIT License](./LICENSE).
+- All third-party components, design inspirations (Tayo, Boarding Pass, React Bits 3D Lanyard, Hangline, Papercraft, Chrome Dino), fonts, and open-source libraries are credited in [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).

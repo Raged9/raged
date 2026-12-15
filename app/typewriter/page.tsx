@@ -1,6 +1,6 @@
 import TypingGame from "@/components/sections/TypingGame";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Compass } from "lucide-react";
 
 export const metadata = {
   title: "Type-O-Matic Typewriter • Edgar ('Raged')",
@@ -23,13 +23,24 @@ export default function TypewriterPage() {
           edgar<span className="text-fg/40">.</span>
         </Link>
 
-        <Link
-          href="/#boarding-pass"
-          className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-full bg-surface-muted hover:bg-base/10 text-fg border border-base/10 transition-all"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Portfolio</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/world"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-surface-muted hover:bg-base/10 text-fg border border-base/10 transition-all"
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Paper World</span>
+          </Link>
+
+          <Link
+            href="/#boarding-pass"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-surface-muted hover:bg-base/10 text-fg/80 border border-base/10 transition-all"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Back to Home</span>
+            <span className="sm:hidden">Home</span>
+          </Link>
+        </div>
       </div>
 
       {/* Typewriter Component */}

@@ -101,6 +101,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.font-cartography {
+  font-family: var(--font-cartography), "IM Fell English SC", "Palatino Linotype", Georgia, serif !important;
+  letter-spacing: 0.06em !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-parchment {
+  font-family: var(--font-parchment), "IM Fell English", "Palatino Linotype", Georgia, serif !important;
+  letter-spacing: 0.01em !important;
+  -webkit-font-smoothing: antialiased;
+}
+
 .bg-base {
   background-color: var(--base);
 }
