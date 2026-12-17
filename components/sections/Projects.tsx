@@ -9,7 +9,7 @@ import { easeOut, easeSoft, viewportOnce } from "@/lib/motion";
 import ProjectLightbox, { getProjectImages, normalizeExternalUrl } from "@/components/ProjectLightbox";
 import { api } from "@/lib/api-client";
 
-const PORTFOLIO_WORDS = ["cv", "tech stack", "certificates"];
+const PORTFOLIO_WORDS = ["cv & resume", "tech stack", "certificates"];
 
 function RotatingPortfolioCta({ reduceMotion }: { reduceMotion: boolean }) {
   const [wordIndex, setWordIndex] = useState(0);
@@ -55,31 +55,379 @@ function RotatingPortfolioCta({ reduceMotion }: { reduceMotion: boolean }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={viewportOnce}
       transition={{ duration: 0.6, ease: easeOut }}
-      className="mt-10 sm:mt-12 pt-8 sm:pt-10 border-t border-base/10 flex flex-col items-center justify-center text-center gap-5"
+      className="mt-10 sm:mt-12 pt-9 sm:pt-12 pb-6 sm:pb-14 border-t border-base/10 w-full flex justify-center"
     >
-      <p className="h-[48px] sm:h-[58px] md:h-[66px] flex items-baseline justify-center whitespace-nowrap text-[clamp(20px,5.2vw,34px)] font-bold tracking-tight leading-none text-base/60">
-        <span>looking for my&nbsp;</span>
-        <span className="inline-flex items-baseline">
-          <span className="serif text-[1.28em] font-bold text-[var(--base)] leading-none underline decoration-base/25 decoration-2 underline-offset-[6px] sm:underline-offset-8">
-            {reduceMotion ? "cv, tech stack & certificates" : typed || "\u200B"}
+      {/* Shared SVG Pencil/Crayon Roughness & 3D Die-Cut Paper Cutout Filters */}
+      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+          <filter id="crayon-pencil-roughen" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.95"
+              numOctaves="2"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="1.5"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+
+          {/* 3D Die-Cut Paper Sticker Filter: Crisp White Paper Outline + 3D Cardstock Rim + Soft Elevation Shadow */}
+          <filter id="paper-cutout-3d" x="-28%" y="-28%" width="156%" height="156%">
+            {/* 1. Expand mascot alpha silhouette to create exact die-cut paper border */}
+            <feMorphology
+              in="SourceAlpha"
+              operator="dilate"
+              radius="5"
+              result="dilated"
+            />
+            <feGaussianBlur in="dilated" stdDeviation="0.55" result="smoothEdge" />
+            <feComponentTransfer in="smoothEdge" result="crispCutout">
+              <feFuncA type="linear" slope="14" intercept="-6" />
+            </feComponentTransfer>
+
+            {/* 2. Pure white paper outline layer */}
+            <feFlood floodColor="#FFFFFF" result="whitePaper" />
+            <feComposite in="whitePaper" in2="crispCutout" operator="in" result="whiteOutline" />
+
+            {/* 3. Subtle 3D extruded cardstock thickness rim underneath (gives real raised 3D paper depth!) */}
+            <feOffset in="crispCutout" dx="2.5" dy="4" result="thickOffset" />
+            <feFlood floodColor="#CFC8BC" result="cardstockRimColor" />
+            <feComposite in="cardstockRimColor" in2="thickOffset" operator="in" result="cardstockRim" />
+
+            {/* 4. Soft elevated paper drop shadow */}
+            <feOffset in="crispCutout" dx="3" dy="10" result="shadowOffset" />
+            <feGaussianBlur in="shadowOffset" stdDeviation="5.5" result="shadowBlur" />
+            <feFlood floodColor="#000000" floodOpacity="0.22" result="shadowColor" />
+            <feComposite in="shadowColor" in2="shadowBlur" operator="in" result="dropShadow" />
+
+            {/* 5. Stack: Shadow -> 3D Cardstock Edge -> Crisp White Paper Outline -> Mascot Artwork */}
+            <feMerge>
+              <feMergeNode in="dropShadow" />
+              <feMergeNode in="cardstockRim" />
+              <feMergeNode in="whiteOutline" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      </svg>
+
+      {/* Cohesive Centered Editorial Stage (keeps top doodles, mascot, CTA & loop arrow tightly proportioned!) */}
+      <div className="relative w-full max-w-[760px] flex flex-col items-center justify-center text-center gap-5 pt-4 sm:pt-6">
+        {/* Top-Left Pencil Doodle — tucked proportionally close above mascot & heading */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex items-center gap-1.5 absolute -top-2 left-4 md:left-10 pointer-events-none select-none -rotate-[7deg] text-fg/55"
+        >
+          <span className="serif text-[19px] md:text-[21px] font-bold tracking-normal leading-none">
+            psst.. over here!
           </span>
-          {!reduceMotion && (
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+            <g filter="url(#crayon-pencil-roughen)">
+              <path
+                d="M14 3 L15.8 11.2 L24 13 L15.8 14.8 L14 23 L12.2 14.8 L4 13 L12.2 11.2 Z"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </g>
+          </svg>
+        </div>
+
+        {/* Top-Right Pencil Doodle — balanced symmetrically across the centered stage */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:flex flex-col items-end absolute -top-2 right-4 md:right-10 pointer-events-none select-none rotate-[6deg] text-fg/55"
+        >
+          <span className="serif text-[19px] md:text-[21px] font-bold tracking-normal leading-none">
+            all the good stuff ✦
+          </span>
+          <svg width="108" height="14" viewBox="0 0 112 14" fill="none" className="mt-0.5">
+            <g filter="url(#crayon-pencil-roughen)">
+              <path
+                d="M4 9 Q 30 2, 56 8 T 108 6"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeDasharray="4.5 4"
+              />
+            </g>
+          </svg>
+        </div>
+
+        {/* Centered "looking for my ..." Heading (100% Fixed Width Sizer — ZERO horizontal push!) */}
+        <p className="h-[48px] sm:h-[58px] md:h-[64px] flex items-baseline justify-center whitespace-nowrap text-[clamp(19px,4.8vw,34px)] font-bold tracking-tight leading-none text-base/60">
+          <span>looking for my&nbsp;</span>
+          <span className="inline-grid align-baseline text-left">
             <span
               aria-hidden="true"
-              className="inline-block w-[2px] h-[0.82em] bg-base/80 ml-1 translate-y-[0.06em] rounded-full animate-pulse"
-            />
-          )}
-          <span className="text-base/35 ml-0.5">?</span>
-        </span>
-      </p>
+              className="invisible col-start-1 row-start-1 inline-flex items-baseline"
+            >
+              <span className="serif text-[1.28em] font-bold leading-none">
+                certificates
+              </span>
+              <span className="inline-block w-[2px] ml-1" />
+              <span className="ml-1.5">?</span>
+            </span>
 
-      <Link
-        href="/portfolio"
-        className="group inline-flex items-center justify-center gap-2.5 serif py-3 px-6 min-h-11 rounded-[13px] text-[19px] sm:text-[20px] font-bold text-bg bg-base shadow-lg shadow-black/15 hover:scale-105 active:scale-95 transition-all duration-300 w-fit"
-      >
-        <span>open portfolio</span>
-        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-      </Link>
+            <span className="col-start-1 row-start-1 inline-flex items-baseline">
+              <span className="serif text-[1.28em] font-bold text-[var(--base)] leading-none underline decoration-base/25 decoration-2 underline-offset-[6px] sm:underline-offset-8">
+                {reduceMotion ? "certificates" : typed || "\u200B"}
+              </span>
+              {!reduceMotion && (
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-[2px] h-[0.82em] bg-base/80 ml-1 translate-y-[0.06em] rounded-full animate-pulse"
+                />
+              )}
+              <span className="text-base/40 ml-1.5">?</span>
+            </span>
+          </span>
+        </p>
+
+        {/* Dead-Centered CTA Button with Mascot anchored Bottom-Left & Graceful Loop Arrow on Right */}
+        <div className="relative inline-flex items-center justify-center mt-1">
+          {/* Cute Dino-Corgi Mascot anchored cleanly at BOTTOM-LEFT of button (Desktop) */}
+          <div className="hidden sm:flex absolute right-full top-1/2 -translate-y-[26%] mr-5 md:mr-7 shrink-0 flex-col items-center justify-end pt-3 pr-2 pointer-events-none select-none">
+            {/* Hand-sketched crayon/pencil "??" floating above mascot's pointing hand */}
+            <motion.div
+              aria-hidden="true"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      y: [0, -5, 0],
+                      rotate: [-4, 4, -4],
+                    }
+              }
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -top-2.5 -right-2 z-10"
+            >
+              <svg
+                width="48"
+                height="40"
+                viewBox="0 0 64 54"
+                fill="none"
+                className="text-fg/85 drop-shadow-[0_2px_3px_rgba(0,0,0,0.08)]"
+              >
+                <g filter="url(#crayon-pencil-roughen)" transform="rotate(-12 20 26)">
+                  <path
+                    d="M12 16 C12 9, 25 7, 26 14 C27 20, 19 22, 19 29"
+                    stroke="currentColor"
+                    strokeWidth="4.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M13 15.5 C13.5 10, 24 8.5, 25 14.5 C25.8 19.5, 19.5 22, 19.5 28.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    opacity="0.45"
+                  />
+                  <circle cx="19.5" cy="38" r="2.8" fill="currentColor" />
+                </g>
+                <g filter="url(#crayon-pencil-roughen)" transform="rotate(11 45 24)">
+                  <path
+                    d="M38 15 C38 9.5, 49 8.5, 50 14.5 C50.8 19.5, 44 21.5, 44 27.5"
+                    stroke="currentColor"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity="0.88"
+                  />
+                  <circle cx="44.2" cy="35.5" r="2.4" fill="currentColor" opacity="0.88" />
+                </g>
+              </svg>
+            </motion.div>
+
+            <motion.img
+              src="/mascot-dino-corgi.png"
+              alt="Cute Dino-Corgi 3D paper cutout mascot pointing up"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      y: [0, -4, 0],
+                      rotate: [-1.5, 1.5, -1.5],
+                    }
+              }
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              style={{ filter: "url(#paper-cutout-3d)" }}
+              className="relative z-10 w-24 md:w-[108px] h-auto object-contain"
+            />
+
+            {/* Grounded Elliptical Floor Shadow directly beneath the mascot's feet */}
+            <motion.div
+              aria-hidden="true"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      scaleX: [1, 0.88, 1],
+                      opacity: [0.34, 0.2, 0.34],
+                    }
+              }
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              className="-mt-2 w-20 md:w-[88px] h-3 rounded-full bg-black/35 dark:bg-black/60 blur-[5px]"
+            />
+          </div>
+
+          <Link
+            href="/portfolio"
+            className="group inline-flex items-center justify-center gap-2.5 serif py-3 px-7 min-h-12 rounded-[14px] text-[20px] sm:text-[22px] font-bold text-bg bg-base shadow-lg shadow-black/15 hover:scale-105 active:scale-95 transition-all duration-300 w-fit shrink-0"
+          >
+            <span>open portfolio</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </Link>
+
+          {/* Graceful Aesthetic Looping Circular Pencil Arrow + crisp "press here!" (lowered slightly for balance!) */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex items-center pointer-events-none select-none text-fg/70 absolute left-full top-1/2 -translate-y-[14%] ml-3.5"
+          >
+            <svg
+              width="108"
+              height="62"
+              viewBox="0 0 112 64"
+              fill="none"
+              className="w-[96px] md:w-[108px] h-auto shrink-0"
+            >
+              <g filter="url(#crayon-pencil-roughen)">
+                {/* Wide, smooth calligraphic circle-loop dashed pencil arrow */}
+                <path
+                  d="M 104 20 C 88 9, 62 15, 57 31 C 52 47, 72 52, 77 37 C 82 23, 62 16, 45 25 C 31 32, 22 30, 9 25"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeDasharray="5.5 4.2"
+                />
+                {/* Crisp hand-drawn pencil arrowhead pointing gently up-left into button */}
+                <path
+                  d="M 19 19.5 L 7.5 24.5 L 16.5 33.5"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            </svg>
+            <div className="flex flex-col items-start ml-1.5 -mt-5 rotate-[-6deg] text-left">
+              <span className="serif text-[22px] md:text-[24px] font-bold leading-none text-fg/80 whitespace-nowrap">
+                press here!
+              </span>
+              <svg width="78" height="10" viewBox="0 0 82 10" fill="none" className="mt-0.5 text-fg/45">
+                <g filter="url(#crayon-pencil-roughen)">
+                  <path
+                    d="M3 6 Q 40 2, 78 5"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Bottom Row: Mascot on Bottom-Left + Circular Loop "press here!" on Right */}
+        <div className="flex sm:hidden items-center justify-center gap-4 -mt-1 pointer-events-none select-none">
+          <div className="relative flex flex-col items-center justify-end pt-3 pr-2">
+            <motion.div
+              aria-hidden="true"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      y: [0, -4, 0],
+                      rotate: [-4, 4, -4],
+                    }
+              }
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -top-2 -right-2 z-10"
+            >
+              <svg width="44" height="38" viewBox="0 0 64 54" fill="none" className="text-fg/85">
+                <g filter="url(#crayon-pencil-roughen)" transform="rotate(-12 20 26)">
+                  <path
+                    d="M12 16 C12 9, 25 7, 26 14 C27 20, 19 22, 19 29"
+                    stroke="currentColor"
+                    strokeWidth="4.4"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="19.5" cy="38" r="2.8" fill="currentColor" />
+                </g>
+                <g filter="url(#crayon-pencil-roughen)" transform="rotate(11 45 24)">
+                  <path
+                    d="M38 15 C38 9.5, 49 8.5, 50 14.5 C50.8 19.5, 44 21.5, 44 27.5"
+                    stroke="currentColor"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                    opacity="0.88"
+                  />
+                  <circle cx="44.2" cy="35.5" r="2.4" fill="currentColor" opacity="0.88" />
+                </g>
+              </svg>
+            </motion.div>
+
+            <motion.img
+              src="/mascot-dino-corgi.png"
+              alt="Cute Dino-Corgi 3D paper cutout mascot pointing up"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      y: [0, -3.5, 0],
+                      rotate: [-1.5, 1.5, -1.5],
+                    }
+              }
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              style={{ filter: "url(#paper-cutout-3d)" }}
+              className="relative z-10 w-24 h-auto object-contain"
+            />
+            <motion.div
+              aria-hidden="true"
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      scaleX: [1, 0.88, 1],
+                      opacity: [0.34, 0.2, 0.34],
+                    }
+              }
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              className="-mt-2 w-20 h-3 rounded-full bg-black/35 dark:bg-black/60 blur-[5px]"
+            />
+          </div>
+
+          <div className="flex flex-col items-start text-fg/70 -mt-5">
+            <svg width="50" height="46" viewBox="0 0 54 50" fill="none">
+              <g filter="url(#crayon-pencil-roughen)">
+                <path
+                  d="M 46 42 C 30 45, 18 36, 22 25 C 25 16, 37 20, 33 28 C 28 36, 16 26, 13 8"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeDasharray="4.5 3.5"
+                />
+                <path
+                  d="M 7 15 L 13 6 L 20 13"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            </svg>
+            <span className="serif text-[20px] font-bold leading-none mt-0.5 -rotate-3 text-fg/80">
+              press here!
+            </span>
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 }

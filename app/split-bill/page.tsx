@@ -1,33 +1,50 @@
 import Link from "next/link";
+import { Patrick_Hand } from "next/font/google";
 import { ArrowLeft, Compass } from "lucide-react";
 import SplitBillApp from "@/components/tools/SplitBillApp";
 
+const patrickHand = Patrick_Hand({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-pencil",
+  display: "swap",
+});
+
 export const metadata = {
-  title: "Split Bill Diner • Edgar ('Raged')",
+  title: "Split Bill",
   description:
-    "Mobile-first split bill calculator for group hangouts — assign dishes, split tax/service/discounts proportionally, and share crisp receipts.",
+    "Mobile-first stacked notepad split bill calculator — add people, assign dishes, split tax/service/discounts proportionally, and share crisp receipts.",
 };
 
 export default function SplitBillPage() {
   return (
-    <main className="min-h-screen relative flex flex-col bg-bg text-fg px-4 py-5 sm:py-8">
-      {/* Subtle vertical dashed page margins on wide desktop */}
-      <div className="hidden xl:block h-full min-h-screen z-0 absolute left-16 border text-base/10 border-long-dashed pointer-events-none" />
-      <div className="hidden xl:block h-full min-h-screen z-0 absolute right-16 border text-base/10 border-long-dashed pointer-events-none" />
+    <main
+      className={`${patrickHand.variable} min-h-screen relative flex flex-col bg-[#E8E2D6] dark:bg-[#151517] text-[#23211E] dark:text-[#EFECE6] px-3.5 sm:px-6 py-5 sm:py-8 overflow-x-clip`}
+    >
+      {/* Subtle stationery desk dot grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 opacity-45 dark:opacity-20"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(35, 33, 30, 0.18) 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+        }}
+      />
 
       {/* Top Navigation Bar */}
-      <header className="w-full max-w-md lg:max-w-5xl mx-auto flex items-center justify-between pb-4 mb-4 sm:mb-6 border-b border-base/10 relative z-10">
+      <header className="w-full max-w-md lg:max-w-5xl mx-auto flex items-center justify-between pb-4 mb-6 sm:mb-9 border-b border-[#23211E]/15 dark:border-white/10 relative z-10">
         <Link
           href="/"
-          className="font-bold text-xl tracking-tight text-fg hover:opacity-80 transition-opacity"
+          className="font-bold text-xl tracking-tight text-[#23211E] dark:text-[#F4F1EA] hover:opacity-80 transition-opacity"
         >
-          edgar<span className="text-fg/40">.</span>
+          edgar<span className="opacity-40">.</span>
         </Link>
 
         <div className="flex items-center gap-2">
           <Link
             href="/world"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-surface-muted hover:bg-base/10 text-fg border border-base/10 transition-all"
+            className="font-pencil inline-flex items-center gap-1.5 text-[15px] px-3.5 py-1.5 rounded-md bg-[#FDFBF4] dark:bg-[#232220] hover:bg-[#F5EFE0] dark:hover:bg-[#2D2B28] text-[#23211E] dark:text-[#F4F1EA] border border-[#23211E]/20 dark:border-white/15 shadow-[2px_2px_0_rgba(35,33,30,0.14)] transition-all"
           >
             <Compass className="w-3.5 h-3.5" />
             <span>Paper World</span>
@@ -35,7 +52,7 @@ export default function SplitBillPage() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-surface-muted hover:bg-base/10 text-fg/80 border border-base/10 transition-all"
+            className="font-pencil inline-flex items-center gap-1.5 text-[15px] px-3.5 py-1.5 rounded-md bg-[#FDFBF4] dark:bg-[#232220] hover:bg-[#F5EFE0] dark:hover:bg-[#2D2B28] text-[#23211E]/85 dark:text-[#F4F1EA]/85 border border-[#23211E]/20 dark:border-white/15 shadow-[2px_2px_0_rgba(35,33,30,0.14)] transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Back to Home</span>
@@ -44,7 +61,7 @@ export default function SplitBillPage() {
         </div>
       </header>
 
-      {/* Main Split Bill App */}
+      {/* Main Split Bill Notepad App */}
       <div className="flex-1 w-full relative z-10">
         <SplitBillApp />
       </div>

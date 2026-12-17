@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
 
 export const metadata = {
-  title: "Type-O-Matic Typewriter • Edgar ('Raged')",
+  title: "Type-O-Matic Typewriter",
   description: "Test your typing speed and accuracy on the vintage Olive Green typewriter terminal.",
 };
 
