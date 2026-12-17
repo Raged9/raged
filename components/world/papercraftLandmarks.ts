@@ -5,6 +5,7 @@ import {
   createCardstockIslandLayer,
   createCutoutSheet,
   createFoldedBox,
+  createPapercraftPalmTree,
   createPrintedSignpost,
   createSlottedPaperCactus,
   createSlottedPaperTree,
@@ -449,6 +450,17 @@ function buildPdfMillModel(palette: CardstockPalette, spinners: THREE.Object3D[]
   stampGroup.add(stampPad, stampBlock, stampNeck, stampKnob);
   g.add(stampGroup);
 
+  // --- D. ALPINE SLOTTED-CROSS PAPERCRAFT PINE TREES (Pohon Pinus framing PaperPress Mill) ---
+  const pine1 = createSlottedPaperTree(palette, 1.85, "#466741");
+  pine1.position.set(-2.3, 0, -0.95);
+  const pine2 = createSlottedPaperTree(palette, 1.48, "#5D8052");
+  pine2.position.set(0.45, 0, -1.4);
+  const pine3 = createSlottedPaperTree(palette, 1.68, "#3B5A37");
+  pine3.position.set(2.38, 0, -0.72);
+  const pine4 = createSlottedPaperTree(palette, 1.18, "#6A8C5B");
+  pine4.position.set(2.35, 0, 0.85);
+  g.add(pine1, pine2, pine3, pine4);
+
   return g;
 }
 
@@ -565,6 +577,27 @@ function buildCutoutStudioModel(palette: CardstockPalette): THREE.Group {
   camFlash.position.set(0, 0.62, 0);
   camBody.add(camFlash);
   g.add(camBody);
+
+  // Coastal papercraft palm trees (Pohon Kelapa) framing Cutout Atelier cleanly
+  const palmRight = createPapercraftPalmTree(palette, {
+    height: 2.25,
+    lean: 0.34,
+    yaw: -0.65,
+    leafColor: "#4E7442",
+    leafHighlight: "#699053",
+  });
+  palmRight.position.set(2.08, 0, -0.95);
+
+  const palmLeft = createPapercraftPalmTree(palette, {
+    height: 1.85,
+    lean: 0.36,
+    yaw: 2.45,
+    leafColor: "#587D47",
+    leafHighlight: "#73995B",
+  });
+  palmLeft.position.set(-2.15, 0, -0.75);
+
+  g.add(palmRight, palmLeft);
 
   return g;
 }
@@ -765,13 +798,7 @@ export function buildPapercraftLandmark(
   root.add(hingeGroup);
 
   // Printed Cardstock Signpost at front edge of island (also hinged!)
-  const signGroup = createPrintedSignpost(
-    landmark.name,
-    landmark.status === "live" ? "● LIVE" : "✦ SOON",
-    landmark.accent,
-    landmark.status === "live",
-    palette
-  );
+  const signGroup = createPrintedSignpost(landmark.name, landmark.accent, palette);
   signGroup.position.set(0, 0.48, 2.42);
   signGroup.rotation.x = -0.16; // tilted slightly up toward the macro camera for crisp readability!
   root.add(signGroup);
@@ -979,4 +1006,459 @@ export function buildBookDecorations(palette: CardstockPalette): {
   });
 
   return { horizonHinge, northCoastGroup };
+}
+
+/**
+ * Ultra-smooth feathered 2D light-fan texture for volumetric rotating lighthouse beams:
+ * - Zero hard edges along the top, bottom, or sides of the light cone
+ * - Gentle cubic axial fade from warm honey gold near the lens to pure transparent mist!
+ */
+function createBeaconBeamTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+
+  for (let y = 0; y < h; y++) {
+    // Normalized vertical coordinate (-1..+1), where beam widens gently from x=0 -> x=1
+    const vNorm = (y / (h - 1)) * 2 - 1;
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1); // 0 = lantern lens, 1 = far open sea
+      // Expanding cone half-width profile along u (narrow at lens, fans out softly!)
+      const halfSpan = 0.1 + u * 0.9;
+      const crossDist = Math.abs(vNorm) / halfSpan;
+
+      let alpha = 0;
+      if (crossDist < 1) {
+        // Wide, silky cosine-bell transverse feathering (zero sharp cone borders!)
+        const crossFade = Math.pow(Math.cos(crossDist * Math.PI * 0.5), 1.65);
+        // Smooth axial falloff dissolving naturally into open sea mist
+        const entryFade = Math.min(1, u * 16);
+        const axialFade = Math.pow(1 - u, 1.95);
+        alpha = crossFade * axialFade * entryFade * 0.42;
+      }
+
+      const idx = (y * w + x) * 4;
+      d[idx] = 255;
+      d[idx + 1] = 212;
+      d[idx + 2] = 74;
+      d[idx + 3] = Math.round(Math.max(0, Math.min(255, alpha * 255)));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export interface LighthouseRig {
+  root: THREE.Group;
+  hingeGroup: THREE.Group;
+  beaconRotor: THREE.Group;
+  lanternLight: THREE.PointLight;
+  beamTexture: THREE.CanvasTexture;
+}
+
+/**
+ * 3D Papercraft Medieval Coastal Lighthouse (Mercusuar) with Smooth Rotating Twin Light Beams!
+ * Positioned southward at (0.4, 2.35) so its spire stays completely clear of Split Bill Tavern.
+ */
+export function buildPapercraftLighthouse(palette: CardstockPalette): LighthouseRig {
+  const root = new THREE.Group();
+  root.position.set(0.4, 0.02, 2.35);
+
+  // 3-layer rocky papercraft islet foundation
+  const rockRim = createCardstockIslandLayer(
+    makeIslandPoly(2.45, 1.95, 9.2, 14),
+    palette.get("#7B654B", 0.96, "parchment"),
+    palette.edgeMat,
+    0.09
+  );
+  const sandShelf = createCardstockIslandLayer(
+    makeIslandPoly(2.05, 1.65, 9.7, 14),
+    palette.get("#DFCCA6", 0.95, "parchment"),
+    palette.edgeMat,
+    0.13
+  );
+  sandShelf.position.y = 0.09;
+
+  const cliffTop = createCardstockIslandLayer(
+    makeIslandPoly(1.55, 1.25, 10.3, 12),
+    palette.get("#B5A385", 0.95, "engraved"),
+    palette.edgeMat,
+    0.15
+  );
+  cliffTop.position.y = 0.22;
+  root.add(rockRim, sandShelf, cliffTop);
+
+  // Hinged pop-up group (unfolds upright right after the tri-fold map opens!)
+  const hingeGroup = new THREE.Group();
+  hingeGroup.position.set(0, 0.37, 0);
+
+  const creamMat = palette.get("#F3E6CA", 0.92, "parchment");
+  const crimsonMat = palette.get("#9E2E26", 0.92, "engraved");
+  const stoneMat = palette.get("#857561", 0.94, "engraved");
+  const timberMat = palette.get("#6B492D", 0.93, "timber");
+  const ironMat = palette.get("#2E2A26", 0.88, "engraved");
+  const verdigrisMat = palette.get("#466D62", 0.9, "engraved");
+
+  // Sculpted jagged folded sea-rocks flanking the reef
+  const rockA = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4, 0), stoneMat);
+  rockA.position.set(-1.3, 0.14, 0.52);
+  rockA.scale.set(1.2, 0.72, 0.9);
+  rockA.castShadow = true;
+  const rockB = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), stoneMat);
+  rockB.position.set(1.22, 0.1, -0.52);
+  rockB.scale.set(1.0, 0.8, 1.15);
+  rockB.castShadow = true;
+  hingeGroup.add(rockA, rockB);
+
+  // Miniature weathered wooden jetty dock jutting out toward the front-left sea channel
+  const jetty = new THREE.Group();
+  jetty.position.set(-1.3, -0.1, 1.0);
+  jetty.rotation.y = 0.52;
+  const deck = createFoldedBox(0.54, 0.07, 1.2, timberMat, palette.edgeMat);
+  deck.position.set(0, 0.12, 0.3);
+  const p1 = createFoldedBox(0.08, 0.28, 0.08, timberMat);
+  p1.position.set(-0.22, -0.04, 0.78);
+  const p2 = createFoldedBox(0.08, 0.28, 0.08, timberMat);
+  p2.position.set(0.22, -0.04, 0.78);
+  jetty.add(deck, p1, p2);
+  hingeGroup.add(jetty);
+
+  // Cozy lighthouse keeper's stone cottage tucked beside the tower base
+  const cottage = new THREE.Group();
+  cottage.position.set(0.74, 0, 0.22);
+  cottage.rotation.y = -0.22;
+  const cottageWalls = createFoldedBox(0.84, 0.65, 0.7, creamMat, palette.edgeMat);
+  const roofGeo = new THREE.ConeGeometry(0.66, 0.42, 4);
+  roofGeo.rotateY(Math.PI / 4);
+  const cottageRoof = new THREE.Mesh(roofGeo, crimsonMat);
+  cottageRoof.position.y = 0.86;
+  cottageRoof.castShadow = true;
+  const cottageWin = createFoldedBox(0.18, 0.2, 0.05, new THREE.MeshBasicMaterial({ color: "#F7DC94" }));
+  cottageWin.position.set(0, 0.28, 0.35);
+  cottage.add(cottageWalls, cottageRoof, cottageWin);
+  hingeGroup.add(cottage);
+
+  // Tapered Octagonal Striped Medieval Lighthouse Tower (slightly trimmer height for clean sightlines!)
+  const towerGroup = new THREE.Group();
+  towerGroup.position.set(-0.16, 0, -0.06);
+  towerGroup.scale.setScalar(0.9);
+
+  // Stone foundation plinth
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.76, 0.42, 8), stoneMat);
+  plinth.position.y = 0.21;
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  towerGroup.add(plinth);
+
+  // 4 Alternating Cream & Venetian Crimson Tapered Tower Bands
+  const bands: Array<{ y: number; h: number; rBot: number; rTop: number; mat: THREE.Material }> = [
+    { y: 0.42, h: 0.68, rBot: 0.63, rTop: 0.56, mat: creamMat },
+    { y: 1.1, h: 0.64, rBot: 0.56, rTop: 0.5, mat: crimsonMat },
+    { y: 1.74, h: 0.62, rBot: 0.5, rTop: 0.44, mat: creamMat },
+    { y: 2.36, h: 0.56, rBot: 0.44, rTop: 0.39, mat: crimsonMat },
+  ];
+  bands.forEach((b) => {
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(b.rTop, b.rBot, b.h, 8), b.mat);
+    seg.position.y = b.y + b.h / 2;
+    seg.castShadow = true;
+    seg.receiveShadow = true;
+    towerGroup.add(seg);
+  });
+
+  // Arched wooden entrance door + two small slit windows
+  const door = createFoldedBox(0.24, 0.42, 0.08, timberMat);
+  door.position.set(0, 0.42, 0.59);
+  const winGlowMat = new THREE.MeshBasicMaterial({ color: "#F7DC94" });
+  const win1 = createFoldedBox(0.11, 0.2, 0.06, winGlowMat);
+  win1.position.set(0, 1.32, 0.52);
+  const win2 = createFoldedBox(0.1, 0.18, 0.06, winGlowMat);
+  win2.position.set(0, 2.0, 0.46);
+  towerGroup.add(door, win1, win2);
+
+  // Corbeled Stone Gallery Deck & Iron Balcony Railing
+  const deckRim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.42, 0.16, 8), stoneMat);
+  deckRim.position.y = 3.0;
+  deckRim.castShadow = true;
+  const railRing = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.025, 6, 16), ironMat);
+  railRing.rotation.x = Math.PI / 2;
+  railRing.position.y = 3.24;
+  towerGroup.add(deckRim, railRing);
+
+  for (let p = 0; p < 8; p++) {
+    const a = (p / 8) * Math.PI * 2;
+    const post = createFoldedBox(0.035, 0.18, 0.035, ironMat);
+    post.position.set(Math.cos(a) * 0.51, 3.08, Math.sin(a) * 0.51);
+    towerGroup.add(post);
+  }
+
+  // Soft Glowing Warm Golden-Yellow Glass Lantern Room + Iron Mullions
+  const lanternY = 3.42;
+  const glassCoreMat = new THREE.MeshBasicMaterial({ color: "#FFE47A" });
+  const glassCore = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.5, 12), glassCoreMat);
+  glassCore.position.y = lanternY;
+  towerGroup.add(glassCore);
+
+  // Gentle soft warm yellow halo around lantern glass
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: "#FFC947",
+    transparent: true,
+    opacity: 0.22,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const haloSphere = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 12), haloMat);
+  haloSphere.position.y = lanternY;
+  towerGroup.add(haloSphere);
+
+  // 4 vertical iron lantern mullions
+  for (let m = 0; m < 4; m++) {
+    const a = (m / 4) * Math.PI * 2 + Math.PI / 4;
+    const mullion = createFoldedBox(0.032, 0.56, 0.032, ironMat);
+    mullion.position.set(Math.cos(a) * 0.31, lanternY - 0.28, Math.sin(a) * 0.31);
+    towerGroup.add(mullion);
+  }
+
+  // Conical Antique Verdigris Copper Roof Cap + Brass Finial Spire
+  const capRoof = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.52, 8), verdigrisMat);
+  capRoof.position.y = lanternY + 0.52;
+  capRoof.castShadow = true;
+  const finial = new THREE.Mesh(
+    new THREE.SphereGeometry(0.085, 8, 8),
+    palette.get("#D4A548", 0.65, "engraved")
+  );
+  finial.position.y = lanternY + 0.8;
+  towerGroup.add(capRoof, finial);
+
+  // --- SMOOTH ETHEREAL ROTATING TWIN-BEAM LIGHTHOUSE BEACON (Zero Hard Edges!) ---
+  const beamTexture = createBeaconBeamTexture();
+  const beaconRotor = new THREE.Group();
+  beaconRotor.position.set(0, lanternY, 0);
+
+  const beamFanMat = new THREE.MeshBasicMaterial({
+    map: beamTexture,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+
+  const makeSmoothLightBeam = (dirSign: 1 | -1) => {
+    const arm = new THREE.Group();
+    const beamLen = 9.0;
+    const beamSpread = 4.6;
+
+    // 3 crossed feathered light planes around the beam axis -> wide silky 360° golden beam!
+    const planeGeo = new THREE.PlaneGeometry(beamLen, beamSpread);
+    planeGeo.translate(beamLen / 2, 0, 0);
+
+    [0, Math.PI / 3, (Math.PI * 2) / 3].forEach((roll) => {
+      const fan = new THREE.Mesh(planeGeo, beamFanMat);
+      fan.rotation.x = roll;
+      arm.add(fan);
+    });
+
+    if (dirSign === -1) {
+      arm.rotation.y = Math.PI;
+    }
+    // Gently tilted down toward the sea so the soft wide beam glides over the waves
+    arm.rotation.z = dirSign === 1 ? -0.14 : 0.14;
+    return arm;
+  };
+
+  beaconRotor.add(makeSmoothLightBeam(1), makeSmoothLightBeam(-1));
+
+  // Warm golden-yellow point light on the lighthouse rocks
+  const lanternLight = new THREE.PointLight(0xffc43d, 2.15, 12.5, 1.65);
+  lanternLight.position.set(0, lanternY + 0.05, 0);
+
+  towerGroup.add(beaconRotor, lanternLight);
+  hingeGroup.add(towerGroup);
+  root.add(hingeGroup);
+
+  return { root, hingeGroup, beaconRotor, lanternLight, beamTexture };
+}
+
+export interface DecorativeIsletRig {
+  root: THREE.Group;
+  hingeGroup: THREE.Group;
+  phase: number;
+}
+
+/**
+ * Builds 4 clean, airy organic small papercraft islets crowned with 3D palm trees (pohon kelapa),
+ * scattered strictly in open-sea edges (clear of Kraken, PaperPress Mill, and all main landmarks!).
+ */
+export function buildDecorativePalmIslets(palette: CardstockPalette): DecorativeIsletRig[] {
+  const configs: Array<{
+    x: number;
+    z: number;
+    rx: number;
+    rz: number;
+    seed: number;
+    palms: Array<{ dx: number; dz: number; height: number; lean: number; yaw: number }>;
+    hasRock?: boolean;
+  }> = [
+    {
+      // Far West Lagoon Cay
+      x: -18.8,
+      z: 3.4,
+      rx: 1.65,
+      rz: 1.28,
+      seed: 11.4,
+      palms: [
+        { dx: -0.24, dz: -0.08, height: 1.98, lean: 0.38, yaw: 0.45 },
+        { dx: 0.38, dz: 0.16, height: 1.42, lean: 0.34, yaw: -2.1 },
+      ],
+      hasRock: true,
+    },
+    {
+      // East Sea Palm Cay
+      x: 18.8,
+      z: 3.2,
+      rx: 1.55,
+      rz: 1.22,
+      seed: 17.8,
+      palms: [
+        { dx: 0.08, dz: -0.06, height: 1.95, lean: 0.36, yaw: 2.6 },
+      ],
+      hasRock: true,
+    },
+    {
+      // North-West Tiny Sandbar Atoll
+      x: -7.6,
+      z: -5.2,
+      rx: 1.32,
+      rz: 1.02,
+      seed: 21.3,
+      palms: [
+        { dx: -0.06, dz: -0.04, height: 1.72, lean: 0.4, yaw: -1.1 },
+      ],
+      hasRock: true,
+    },
+    {
+      // South-East Coral Islet
+      x: 15.6,
+      z: 11.4,
+      rx: 1.58,
+      rz: 1.2,
+      seed: 29.6,
+      palms: [
+        { dx: -0.22, dz: -0.06, height: 1.85, lean: 0.38, yaw: 1.8 },
+        { dx: 0.36, dz: 0.14, height: 1.34, lean: 0.34, yaw: -0.5 },
+      ],
+      hasRock: true,
+    },
+  ];
+
+  const rimMat = palette.get("#8B6D4B", 0.96, "parchment");
+  const sandMat = palette.get("#E2CFA9", 0.95, "parchment");
+  const grassMat = palette.get("#C7BA8E", 0.94, "engraved");
+  const rockMat = palette.get("#8B7D68", 0.94, "engraved");
+
+  return configs.map((cfg, idx) => {
+    const root = new THREE.Group();
+    root.position.set(cfg.x, 0.02, cfg.z);
+
+    const rim = createCardstockIslandLayer(
+      makeIslandPoly(cfg.rx, cfg.rz, cfg.seed, 12),
+      rimMat,
+      palette.edgeMat,
+      0.08
+    );
+    const sand = createCardstockIslandLayer(
+      makeIslandPoly(cfg.rx * 0.82, cfg.rz * 0.82, cfg.seed + 0.5, 12),
+      sandMat,
+      palette.edgeMat,
+      0.12
+    );
+    sand.position.y = 0.08;
+
+    const top = createCardstockIslandLayer(
+      makeIslandPoly(cfg.rx * 0.58, cfg.rz * 0.58, cfg.seed + 1.1, 10),
+      grassMat,
+      palette.edgeMat,
+      0.1
+    );
+    top.position.y = 0.2;
+
+    root.add(rim, sand, top);
+
+    const hingeGroup = new THREE.Group();
+    hingeGroup.position.set(0, 0.3, 0);
+
+    cfg.palms.forEach((p, pIdx) => {
+      const palm = createPapercraftPalmTree(palette, {
+        height: p.height,
+        lean: p.lean,
+        yaw: p.yaw,
+        leafColor: pIdx % 2 === 0 ? "#4F7542" : "#5D834B",
+        leafHighlight: pIdx % 2 === 0 ? "#6C9356" : "#7AA060",
+      });
+      palm.position.set(p.dx, 0, p.dz);
+      hingeGroup.add(palm);
+    });
+
+    if (cfg.hasRock) {
+      const pebble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), rockMat);
+      pebble.position.set(cfg.rx * 0.34, 0.08, cfg.rz * 0.28);
+      pebble.scale.set(1.25, 0.65, 1.0);
+      pebble.castShadow = true;
+      hingeGroup.add(pebble);
+    }
+
+    root.add(hingeGroup);
+    return { root, hingeGroup, phase: idx * 1.35 + 0.6 };
+  });
+}
+
+export interface SeaBuoyRig {
+  group: THREE.Group;
+  baseY: number;
+  phase: number;
+}
+
+/** Pair of charming antique crimson-and-cream papercraft bell buoys bobbing in open sea channels */
+export function buildDecorativeSeaBuoys(palette: CardstockPalette): SeaBuoyRig[] {
+  const spots = [
+    { x: -8.6, z: 0.5, phase: 0.4 },
+    { x: 8.6, z: -0.4, phase: 2.3 },
+  ];
+
+  const crimson = palette.get("#9E2E26", 0.9, "engraved");
+  const cream = palette.get("#F3E6CA", 0.92, "parchment");
+  const iron = palette.get("#352F2A", 0.88, "engraved");
+  const brass = palette.get("#D4A548", 0.72, "engraved");
+
+  return spots.map((s) => {
+    const group = new THREE.Group();
+    group.position.set(s.x, 0.06, s.z);
+
+    const floatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.22, 8), crimson);
+    floatBase.position.y = 0.11;
+    floatBase.castShadow = true;
+
+    const stripeRing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.14, 8), cream);
+    stripeRing.position.y = 0.28;
+    stripeRing.castShadow = true;
+
+    const frameTop = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.52, 4), iron);
+    frameTop.position.y = 0.6;
+    frameTop.castShadow = true;
+
+    const bellBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), brass);
+    bellBeacon.position.y = 0.9;
+
+    group.add(floatBase, stripeRing, frameTop, bellBeacon);
+    return { group, baseY: 0.06, phase: s.phase };
+  });
 }

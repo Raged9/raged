@@ -381,48 +381,7 @@ export function createTriFoldMedievalMapTextures(): {
   ctx.stroke();
   ctx.restore();
 
-  // 7. Antique Scroll Cartouche Title Plate (Prominent in the wide-open Center Sea!)
-  ctx.save();
-  ctx.translate(w / 2, Math.round(h * 0.53));
-  // Soft sepia drop shadow on ocean surface
-  ctx.fillStyle = "rgba(18, 12, 7, 0.36)";
-  ctx.fillRect(-256, -50, 520, 108);
-  // Decorative curled parchment scroll ribbons on left & right ends
-  ctx.fillStyle = "#DFCEAA";
-  ctx.strokeStyle = "#261A10";
-  ctx.lineWidth = 3.5;
-  ctx.fillRect(-282, -38, 30, 76);
-  ctx.strokeRect(-282, -38, 30, 76);
-  ctx.fillRect(252, -38, 30, 76);
-  ctx.strokeRect(252, -38, 30, 76);
-  // Main aged parchment cartouche plaque
-  ctx.fillStyle = "#F2E4C6";
-  ctx.fillRect(-258, -54, 516, 104);
-  ctx.strokeStyle = "#24160C";
-  ctx.lineWidth = 4.5;
-  ctx.strokeRect(-258, -54, 516, 104);
-  ctx.lineWidth = 1.8;
-  ctx.strokeRect(-246, -42, 492, 80);
-  // Subtle crimson corner wax dots
-  ctx.fillStyle = "#8E2920";
-  [
-    [-236, -32],
-    [236, -32],
-    [-236, 32],
-    [236, 32],
-  ].forEach(([dx, dy]) => {
-    ctx.beginPath();
-    ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.fillStyle = "#1E1108";
-  ctx.font = "700 36px 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
-  ctx.textAlign = "center";
-  ctx.fillText("CARTA MARINA", 0, -4);
-  ctx.font = "600 16px 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
-  ctx.fillStyle = "#4A301A";
-  ctx.fillText("UNCHARTED ISLES OF INTERACTIVE CRAFT", 0, 26);
-  ctx.restore();
+  // 7. Open Center Sea (cartouche plaque removed so 3D Lighthouse & islets shine cleanly!)
 
   // 8. Aged Broken-White / Tea-Stained Parchment Margin Border (classic antique paper map edge)
   const border = 34;
@@ -517,7 +476,7 @@ export function createTriFoldMedievalMapTextures(): {
   bctx.lineWidth = 2.5;
   bctx.strokeRect(52, 52, 664, h - 104);
 
-  // Exterior Title & Red Wax Seal Emblem!
+  // Exterior Title & Red Wax Seal Emblem (restored cleanly with centered textAlign!)
   bctx.fillStyle = "#22140A";
   bctx.font = "700 48px 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
   bctx.textAlign = "center";
@@ -1281,6 +1240,124 @@ export function createSlottedPaperTree(
   return group;
 }
 
+/**
+ * 3D Papercraft Tropical Palm Tree (Pohon Kelapa):
+ * - Gracefully curving segmented timber cardstock trunk
+ * - Cluster of 3 coconuts tucked beneath the crown
+ * - 6–7 hand-cut arching cardstock palm fronds with pale deckle paper rims!
+ */
+export function createPapercraftPalmTree(
+  palette: CardstockPalette,
+  options?: {
+    height?: number;
+    lean?: number;
+    yaw?: number;
+    leafColor?: string;
+    leafHighlight?: string;
+  }
+): THREE.Group {
+  const height = options?.height ?? 2.05;
+  const lean = options?.lean ?? 0.36;
+  const yaw = options?.yaw ?? 0;
+  const leafColor = options?.leafColor ?? "#547743";
+  const leafHighlight = options?.leafHighlight ?? "#6D9153";
+
+  const s = height / 2.05;
+  const group = new THREE.Group();
+  group.rotation.y = yaw;
+
+  const trunkMat = palette.get("#85603E", 0.94, "timber");
+  const trunkRingMat = palette.get("#6B4B2E", 0.94, "timber");
+  const coconutMat = palette.get("#573820", 0.92, "engraved");
+  const frondMatA = palette.get(leafColor, 0.92, "engraved");
+  const frondMatB = palette.get(leafHighlight, 0.92, "engraved");
+
+  // Small parchment paper mounting tab at base
+  const baseTab = createFoldedBox(0.32 * s, 0.03, 0.32 * s, palette.edgeMat);
+  group.add(baseTab);
+
+  // Curved segmented trunk rising gracefully to the crown
+  const segCount = 6;
+  const segH = (1.82 * s) / segCount;
+  let curX = 0;
+  let curY = 0;
+  for (let i = 0; i < segCount; i++) {
+    const t = i / (segCount - 1);
+    const rBot = (0.145 - t * 0.055) * s;
+    const rTop = (0.132 - t * 0.052) * s;
+    const tilt = lean * (0.35 + t * 0.85);
+
+    const segGeo = new THREE.CylinderGeometry(rTop, rBot, segH * 1.12, 7);
+    segGeo.translate(0, segH * 0.5, 0);
+    const seg = new THREE.Mesh(segGeo, i % 2 === 0 ? trunkMat : trunkRingMat);
+    seg.position.set(curX, curY, 0);
+    seg.rotation.z = -tilt;
+    seg.castShadow = true;
+    seg.receiveShadow = true;
+    group.add(seg);
+
+    curX += Math.sin(tilt) * segH;
+    curY += Math.cos(tilt) * segH;
+  }
+
+  // Crown group anchored right at the top of the curved trunk
+  const crown = new THREE.Group();
+  crown.position.set(curX, curY, 0);
+  crown.rotation.z = -lean * 0.35;
+
+  // 3 tiny papercraft coconuts nestled under the fronds
+  const cocoGeo = new THREE.SphereGeometry(0.115 * s, 8, 7);
+  [
+    [0.1 * s, -0.06 * s, 0.08 * s],
+    [-0.1 * s, -0.08 * s, 0.05 * s],
+    [0.01 * s, -0.07 * s, -0.11 * s],
+  ].forEach(([cx, cy, cz]) => {
+    const coco = new THREE.Mesh(cocoGeo, coconutMat);
+    coco.position.set(cx, cy, cz);
+    coco.castShadow = true;
+    crown.add(coco);
+  });
+
+  // Hand-cut serrated arching cardstock palm frond silhouette
+  const frondShape = new THREE.Shape();
+  frondShape.moveTo(0, 0);
+  frondShape.quadraticCurveTo(0.28 * s, 0.36 * s, 0.62 * s, 0.34 * s);
+  frondShape.lineTo(0.56 * s, 0.23 * s);
+  frondShape.lineTo(0.84 * s, 0.25 * s);
+  frondShape.lineTo(0.76 * s, 0.14 * s);
+  frondShape.lineTo(1.12 * s, 0.04 * s);
+  frondShape.quadraticCurveTo(1.26 * s, -0.09 * s, 1.32 * s, -0.24 * s);
+  frondShape.quadraticCurveTo(1.06 * s, -0.16 * s, 0.84 * s, -0.06 * s);
+  frondShape.lineTo(0.78 * s, -0.12 * s);
+  frondShape.lineTo(0.55 * s, 0.01 * s);
+  frondShape.lineTo(0.44 * s, -0.04 * s);
+  frondShape.quadraticCurveTo(0.2 * s, 0.08 * s, 0, -0.04 * s);
+  frondShape.closePath();
+
+  const frondCount = 7;
+  for (let f = 0; f < frondCount; f++) {
+    const angleY = (f / frondCount) * Math.PI * 2 + (f % 2) * 0.14;
+    const frondWrap = new THREE.Group();
+    frondWrap.rotation.y = angleY;
+    frondWrap.rotation.z = f % 2 === 0 ? 0.12 : -0.08;
+
+    const frond = createCutoutSheet(
+      frondShape,
+      f % 2 === 0 ? frondMatA : frondMatB,
+      palette.edgeMat,
+      0.045 * s,
+      0.006 * s
+    );
+    // Slightly twist each frond so it catches warm golden sunlight cleanly from every angle!
+    frond.rotation.x = 0.22;
+    frondWrap.add(frond);
+    crown.add(frondWrap);
+  }
+
+  group.add(crown);
+  return group;
+}
+
 /** Slotted-cross antique etched desert cactus */
 export function createSlottedPaperCactus(
   palette: CardstockPalette,
@@ -1326,9 +1403,7 @@ export function createSlottedPaperCactus(
  */
 export function createPrintedSignpost(
   text: string,
-  badge: string,
   accentHex: string,
-  isLive: boolean,
   palette: CardstockPalette
 ): THREE.Group {
   const group = new THREE.Group();
@@ -1357,17 +1432,11 @@ export function createPrintedSignpost(
   ctx.fillStyle = accentHex;
   ctx.fillRect(18, 18, 22, 124);
 
-  // Wax status stamp
-  ctx.fillStyle = isLive ? "#325831" : "#8E2B24";
-  ctx.fillRect(54, 24, isLive ? 118 : 162, 34);
-  ctx.fillStyle = "#FAF0D8";
-  ctx.font = "700 18px 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
-  ctx.fillText(badge, 66, 48);
-
-  // Crisp upright engraved serif title for crystal-clear 3D readability!
+  // Clean centered upright engraved serif title (no Live/Soon badge clutter!)
   ctx.fillStyle = "#1B1007";
-  ctx.font = "700 36px 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
-  ctx.fillText(text, 54, 118);
+  ctx.font = "700 40px 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 56, 82);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

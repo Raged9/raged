@@ -14,9 +14,7 @@ import {
   CheckCircle2,
   X,
   Navigation,
-  Wrench,
   RotateCcw,
-  ScrollText,
 } from "lucide-react";
 import {
   WORLD_LANDMARKS,
@@ -38,7 +36,10 @@ import {
 } from "./papercraftUtils";
 import {
   buildBookDecorations,
+  buildDecorativePalmIslets,
+  buildDecorativeSeaBuoys,
   buildPapercraftLandmark,
+  buildPapercraftLighthouse,
   type BuiltLandmarkRig,
 } from "./papercraftLandmarks";
 
@@ -133,8 +134,8 @@ export default function PaperWorldLobby() {
   modalOpenRef.current = Boolean(blueprintModal);
 
   const simRef = useRef({
-    x: 0.2,
-    z: 1.6,
+    x: -2.8,
+    z: 2.2,
     vx: 0,
     vz: 0,
     heading: -Math.PI * 0.2,
@@ -506,6 +507,30 @@ export default function PaperWorldLobby() {
     }
     scene.add(northCoastGroup, horizonHinge);
 
+    // 3D Papercraft Coastal Lighthouse (Mercusuar) with continuously rotating twin light beams!
+    const lighthouse = buildPapercraftLighthouse(palette);
+    if (!reduceMotion) {
+      lighthouse.root.visible = false;
+      lighthouse.hingeGroup.rotation.x = -Math.PI / 2;
+    }
+    scene.add(lighthouse.root);
+
+    // 6 Small Organic Palm Islets scattered across open sea channels + 2 bobbing coastal buoys
+    const palmIslets = buildDecorativePalmIslets(palette);
+    palmIslets.forEach((isl) => {
+      if (!reduceMotion) {
+        isl.root.visible = false;
+        isl.hingeGroup.rotation.x = -Math.PI / 2;
+      }
+      scene.add(isl.root);
+    });
+
+    const seaBuoys = buildDecorativeSeaBuoys(palette);
+    seaBuoys.forEach((b) => {
+      if (!reduceMotion) b.group.visible = false;
+      scene.add(b.group);
+    });
+
     // Floating Vintage Engraved Parchment Clouds
     const clouds = [
       { x: -16, y: 4.6, z: -10.4, scale: 1.02, speed: 0.52 },
@@ -728,6 +753,69 @@ export default function PaperWorldLobby() {
           }
         } else {
           s.rig.hingeGroup.visible = false;
+        }
+      });
+
+      // D2. 3D Papercraft Lighthouse (Mercusuar) with Continuously Rotating Twin Beacon Light!
+      const lighthouseDelay = 0.28;
+      if (popElapsed > lighthouseDelay || reduceMotion) {
+        lighthouse.root.visible = true;
+        if (!reduceMotion) {
+          const terraceGrow = Math.min(1, (popElapsed - lighthouseDelay) / 0.35);
+          lighthouse.root.scale.set(1, 0.05 + terraceGrow * 0.95, 1);
+          const u = popUpSpring((popElapsed - lighthouseDelay - 0.06) / 1.05);
+          lighthouse.hingeGroup.rotation.x = (-Math.PI / 2) * (1 - u);
+          // Smooth continuous 360° soft golden beacon sweep + gentle warm candlelight pulse
+          lighthouse.beaconRotor.rotation.y += dt * 0.95;
+          lighthouse.lanternLight.intensity = 1.8 + Math.sin(now * 0.0036) * 0.25;
+        } else {
+          lighthouse.root.scale.set(1, 1, 1);
+          lighthouse.hingeGroup.rotation.x = 0;
+          lighthouse.lanternLight.intensity = 1.8;
+        }
+      } else {
+        lighthouse.root.visible = false;
+        lighthouse.lanternLight.intensity = 0;
+      }
+
+      // D3. 6 Small Random Palm Islets (Pop-Up & Gentle Tropical Breeze Sway!)
+      palmIslets.forEach((isl, idx) => {
+        const delay = 0.26 + idx * 0.075;
+        if (popElapsed > delay || reduceMotion) {
+          isl.root.visible = true;
+          if (!reduceMotion) {
+            const terraceGrow = Math.min(1, (popElapsed - delay) / 0.32);
+            isl.root.scale.set(1, 0.05 + terraceGrow * 0.95, 1);
+            const u = popUpSpring((popElapsed - delay - 0.05) / 0.95);
+            const breeze = Math.sin(now * 0.0018 + isl.phase) * 0.032;
+            isl.hingeGroup.rotation.x = (-Math.PI / 2) * (1 - u);
+            isl.hingeGroup.rotation.z = breeze;
+          } else {
+            isl.root.scale.set(1, 1, 1);
+            isl.hingeGroup.rotation.x = 0;
+            isl.hingeGroup.rotation.z = 0;
+          }
+        } else {
+          isl.root.visible = false;
+        }
+      });
+
+      // D4. Bobbing Nautical Bell Buoys
+      seaBuoys.forEach((b, idx) => {
+        const delay = 0.52 + idx * 0.12;
+        if (popElapsed > delay || reduceMotion) {
+          b.group.visible = true;
+          if (!reduceMotion) {
+            const s = Math.min(1, (popElapsed - delay) / 0.4);
+            b.group.scale.setScalar(s);
+            b.group.position.y = b.baseY + Math.sin(now * 0.0024 + b.phase) * 0.06;
+            b.group.rotation.z = Math.sin(now * 0.0021 + b.phase) * 0.11;
+            b.group.rotation.x = Math.cos(now * 0.0018 + b.phase) * 0.08;
+          } else {
+            b.group.scale.setScalar(1);
+          }
+        } else {
+          b.group.visible = false;
         }
       });
 
@@ -968,6 +1056,7 @@ export default function PaperWorldLobby() {
       waveClusters.forEach((wc) => wc.textures.forEach((t) => t.dispose()));
       kraken.textures.forEach((t) => t.dispose());
       ships.forEach((s) => s.rig.texture.dispose());
+      lighthouse.beamTexture.dispose();
       mapTex.left.dispose();
       mapTex.center.dispose();
       mapTex.right.dispose();
@@ -1020,7 +1109,7 @@ export default function PaperWorldLobby() {
           TOP SOLID ANTIQUARIAN PARCHMENT HUD BAR (Single-Line Crisp Cartography!)
          ================================================================= */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between gap-2 pointer-events-none">
-        {/* Left: Back to Home + Chart Title */}
+        {/* Left: Back to Home */}
         <div className="flex items-center gap-2 shrink-0 pointer-events-auto">
           <Link
             href="/"
@@ -1029,13 +1118,6 @@ export default function PaperWorldLobby() {
             <ArrowLeft className="w-3.5 h-3.5 shrink-0 text-[#1C1006]" />
             <span className="hidden sm:inline">Return</span>
           </Link>
-
-          <div className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#F2E4C6] border-2 border-[#3C2817] shadow-[0_4px_14px_rgba(0,0,0,0.45)] leading-none whitespace-nowrap text-[#1C1006]">
-            <ScrollText className="w-3.5 h-3.5 shrink-0 text-[#8E2920]" />
-            <span className="font-cartography text-[15px] leading-none text-[#1C1006]">
-              Carta Marina
-            </span>
-          </div>
         </div>
 
         {/* Center: Quick Island Jump Bar (Desktop) */}
@@ -1114,7 +1196,7 @@ export default function PaperWorldLobby() {
               exit={{ opacity: 0, y: 8 }}
               className="pointer-events-auto px-5 py-2 rounded-md bg-[#F2E4C6] border-2 border-[#3C2817] shadow-[0_8px_24px_rgba(0,0,0,0.48)] text-[15px] font-parchment italic text-[#1C1006]"
             >
-              Unfolding Carta Marina…
+              Unfolding Map…
             </motion.div>
           ) : nearbyLandmark ? (
             <motion.div
@@ -1138,15 +1220,6 @@ export default function PaperWorldLobby() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[12.5px] leading-none font-cartography text-[#3A2616]">
                     {nearbyLandmark.code}
-                  </span>
-                  <span
-                    className={`text-[11px] leading-none font-cartography px-2 py-0.5 rounded border ${
-                      nearbyLandmark.status === "live"
-                        ? "border-[#2D502C] text-[#FAF0D8] bg-[#3A6338]"
-                        : "border-[#73231D] text-[#FAF0D8] bg-[#8E312B]"
-                    }`}
-                  >
-                    {nearbyLandmark.status === "live" ? "● Live" : "✦ Blueprint"}
                   </span>
                 </div>
                 <h2
@@ -1255,19 +1328,15 @@ export default function PaperWorldLobby() {
                   </span>
                 </div>
                 <div className="pr-6">
-                  <div className="inline-flex items-center gap-1.5 text-[9.5px] font-cartography font-bold uppercase tracking-[0.12em] px-2 py-0.5 rounded border border-[#8E312B]/40 bg-[#8E312B]/12 text-[#8E312B] mb-1">
-                    <Wrench className="w-3 h-3" />
-                    <span>Cartographer&apos;s Blueprint</span>
-                  </div>
+                  <p className="text-[12px] font-cartography text-[#382414]">
+                    {blueprintModal.code}
+                  </p>
                   <h3
                     style={{ color: "#1C1006" }}
-                    className="font-parchment italic text-[26px] text-[#1C1006] leading-tight"
+                    className="font-parchment italic text-[26px] text-[#1C1006] leading-tight mt-0.5"
                   >
                     {blueprintModal.name}
                   </h3>
-                  <p className="text-[12px] font-cartography text-[#382414] mt-0.5">
-                    {blueprintModal.code}
-                  </p>
                 </div>
               </div>
 

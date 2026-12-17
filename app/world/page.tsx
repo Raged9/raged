@@ -17,7 +17,7 @@ const imFell = IM_Fell_English({
 });
 
 export const metadata = {
-  title: "Carta Marina • Edgar ('Raged')",
+  title: "World • edgar.",
   description:
     "Unfold Edgar's medieval pop-up cartography map and fly a paper glider across interactive tools and mini-games.",
 };
